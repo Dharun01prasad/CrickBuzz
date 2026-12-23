@@ -3,8 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "workspaces": ["shared", "server", "web"],
-  "engines": { "node": ">=20" },
+  "workspaces": [
+    "shared",
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "npm run dev -w server",
     "dev:web": "npm run dev -w web",
@@ -15,5 +21,8 @@
     "db:up": "docker compose up -d postgres redis",
     "loadtest": "node scripts/loadtest.mjs",
     "contract": "node scripts/contract.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
   }
 }

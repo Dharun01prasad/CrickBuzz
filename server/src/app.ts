@@ -172,11 +172,12 @@ export async function buildApp(config: Config): Promise<App> {
   if (webDist && existsSync(join(webDist, 'index.html'))) {
     await app.register(fastifyStatic, {
       root: webDist,
-      wildcard: false,
+      wildcard: true,
       setHeaders(res, path) {
-        const r = res as unknown as { setHeader(k: string, v: string): void };
-        if (/[\\/]assets[\\/]/.test(path)) r.setHeader('cache-control', 'public, max-age=31536000, immutable');
-        else r.setHeader('cache-control', 'no-cache');
+        // @fastify/static hands us either a raw ServerResponse or a FastifyReply depending on version.
+        const r = res as unknown as { setHeader?: (k: string, v: string) => void; header?: (k: string, v: string) => void };
+        const set = (k: string, v: string) => (r.setHeader ? r.setHeader(k, v) : r.header?.(k, v));
+        set('cache-control', /[\\/]assets[\\/]/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache');
       },
     });
     app.setNotFoundHandler((req, reply) => {

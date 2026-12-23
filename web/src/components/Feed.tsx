@@ -1,0 +1,124 @@
+import { memo, useMemo } from 'react';
+import type { Ball, MatchScore } from '@krik/shared';
+import { BallChip } from './BallChip';
+
+interface Group {
+  key: string;
+  cycle: number;
+  innings: number;
+  over: number;
+  balls: Ball[];
+  runs: number;
+  wickets: number;
+  complete: boolean;
+}
+
+function group(balls: Ball[]): Group[] {
+  const out: Group[] = [];
+  for (const b of balls) {
+    const key = `${b.cycle}-${b.innings}-${b.over}`;
+    let g = out[out.length - 1];
+    if (!g || g.key !== key) {
+      g = { key, cycle: b.cycle, innings: b.innings, over: b.over, balls: [], runs: 0, wickets: 0, complete: false };
+      out.push(g);
+    }
+    g.balls.push(b);
+    g.runs += b.totalRuns;
+    if (b.wicketKind) g.wickets++;
+    if (b.legal && b.ballInOver === 6) g.complete = true;
+  }
+  return out.reverse();
+}
+
+export function Feed({ balls, score, loading }: { balls: Ball[]; score: MatchScore | null; loading: boolean }) {
+  const groups = useMemo(() => group(balls), [balls]);
+  const newest = balls[balls.length - 1]?.seq;
+
+  if (loading) {
+    return (
+      <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading commentary">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="flex items-center gap-3">
+            <div className="skeleton h-4 w-8" />
+            <div className="skeleton h-8 w-8 rounded-full" />
+            <div className="skeleton h-4 flex-1" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (!balls.length) {
+    return (
+      <div className="px-6 py-14 text-center">
+        <p className="num text-2xl">First ball coming up</p>
+        <p className="mt-1 text-sm text-dim">The players are walking out. Commentary appears here ball by ball.</p>
+      </div>
+    );
+  }
+
+  return (
+    <ol className="divide-y divide-line/60" aria-label="Ball by ball commentary, newest first">
+      {groups.map((g, gi) => {
+        const prevCycle = groups[gi + 1]?.cycle;
+        const teams = score && score.meta.cycle === g.cycle ? score.meta.teams : null;
+        const battingShort = g.balls[g.balls.length - 1].score.battingTeam;
+        const last = g.balls[g.balls.length - 1];
+        return (
+          <li key={g.key}>
+            {g.complete && (
+              <div className="flex items-center justify-between gap-3 bg-turf-2/60 px-4 py-2">
+                <span className="label !text-chalk">End of over {g.over + 1}</span>
+                <span className="num text-sm">
+                  <span className={g.runs >= 11 ? 'text-lime' : g.runs <= 5 ? 'text-dim' : ''}>{g.runs} run{g.runs === 1 ? '' : 's'}</span>
+                  {g.wickets > 0 && <span className="text-out"> · {g.wickets}W</span>}
+                  <span className="text-dim">
+                    {' '}
+                    · {battingShort} {last.score.runs}/{last.score.wickets}
+                  </span>
+                </span>
+              </div>
+            )}
+            <ol>
+              {[...g.balls].reverse().map((b) => (
+                <BallRow key={b.seq} b={b} fresh={b.seq === newest} />
+              ))}
+            </ol>
+            {prevCycle !== undefined && prevCycle !== g.cycle && g.over === 0 && g.innings === 1 && (
+              <div className="border-y border-lime/30 bg-lime/5 px-4 py-2 text-center">
+                <span className="label !text-lime">New match{teams ? `: ${teams[0].short} v ${teams[1].short}` : ''}</span>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+const BallRow = memo(function BallRow({ b, fresh }: { b: Ball; fresh: boolean }) {
+  const big = b.wicketKind || b.runsBat === 4 || b.runsBat === 6;
+  return (
+    <li className={`flex gap-3 px-4 py-3 ${fresh ? 'animate-rise' : ''} ${b.wicketKind ? 'bg-out/[0.06]' : ''}`}>
+      <span className="num w-9 shrink-0 pt-1.5 text-right text-sm text-dim">
+        {b.over}.{b.ballInOver}
+      </span>
+      <BallChip d={b} fresh={fresh} />
+      <div className="min-w-0 flex-1 pt-1">
+        <p className="text-[13px] text-dim">
+          <span className="text-chalk">{b.bowler}</span> to <span className="text-chalk">{b.batter}</span>
+        </p>
+        {b.commentary ? (
+          <p className={`mt-0.5 text-[15px] leading-snug ${big ? 'font-semibold' : ''}`}>{b.commentary}</p>
+        ) : (
+          <div className="mt-1.5 h-3.5 w-3/4 skeleton" aria-label="Commentary loading" />
+        )}
+      </div>
+      {big && (
+        <span className="num shrink-0 pt-1.5 text-sm text-dim">
+          {b.score.runs}/{b.score.wickets}
+        </span>
+      )}
+    </li>
+  );
+});
