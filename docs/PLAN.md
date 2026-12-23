@@ -246,11 +246,11 @@ Each version ends with: tests green → commit → push → (from v0.4) deploy. 
 
 | Version | Scope | Status |
 |---|---|---|
-| **v0.1 Core engine** | Monorepo, Postgres schema + migrations, auth/JWT/roles, simulator (always-live `demo`, looping), balls API, WS hub with replay-then-live, scoreboard reducer, predictions (lock/unique/score) + leaderboard, chat (rate limit + blocklist moderation), deterministic Ask, admin simulate, unit + API tests | ⏳ |
-| **v0.2 Product UI** | The mobile-first match centre: sticky scoreboard, ball feed, predict card, leaderboard, chat, Ask, full scorecard, auth sheet, loading/empty/error states, a11y, reconnect handling. Original visual identity (no default component kit look) | ⏳ |
-| **v0.3 AI layer** | LLM client (Groq → Gemini → template fallback), async per-ball commentary, LLM moderation, grounded Ask with number post-check, innings summary with 3 highlights (G2) | ⏳ |
-| **v0.4 Scale + deploy** | Redis pub/sub + leader lock, 2 hub instances behind Caddy (G1), Docker images, AWS deploy (HTTPS), 50→500-client load test + reconnect test on the live URL, contract test suite against `BASE_URL` | ⏳ |
-| **v0.5 Bonus** | PWA + offline scorecard, wicket Web Push, voice Ask (speech in + spoken answer) | ⏳ |
+| **v0.1 Core engine** | Monorepo, Postgres schema + migrations, auth/JWT/roles, simulator (always-live `demo`, looping), balls API, WS hub with replay-then-live, scoreboard reducer, predictions (lock/unique/score) + leaderboard, chat (rate limit + blocklist moderation), deterministic Ask, admin simulate, unit + API tests | ✅ |
+| **v0.2 Product UI** | The mobile-first match centre: sticky scoreboard, ball feed, predict card, leaderboard, chat, Ask, full scorecard, auth sheet, loading/empty/error states, a11y, reconnect handling. Original visual identity (no default component kit look) | ✅ |
+| **v0.3 AI layer** | LLM client (Groq → Gemini → template fallback), async per-ball commentary, LLM moderation, grounded Ask with number post-check, innings summary with 3 highlights (G2) | ✅ built, needs LLM key to verify live |
+| **v0.4 Scale + deploy** | Redis pub/sub + leader lock, 2 hub instances behind Caddy (G1), Docker images, AWS deploy (HTTPS), 50→500-client load test + reconnect test on the live URL, contract test suite against `BASE_URL` | 🟡 local 2-instance verified; AWS deploy pending credentials |
+| **v0.5 Bonus** | PWA + offline scorecard, wicket Web Push, voice Ask (speech in + spoken answer) | ✅ built (PWA, push, voice); verify on live HTTPS |
 | **v1.0 Ship** | README (setup, architecture, decisions, walkthrough answers, test evidence), final polish, submission | ⏳ |
 
 ## 16. Hosting decision
