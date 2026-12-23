@@ -1,0 +1,140 @@
+import type { Ball } from '@krik/shared';
+import type { Llm } from './llm.js';
+
+const surname = (n: string) => n.split(' ').slice(-1)[0];
+
+function choose(seq: number, options: string[]): string {
+  return options[seq % options.length];
+}
+
+/** Instant, deterministic commentary built from the ball fields only. Used when the LLM is slow or off. */
+export function templateCommentary(b: Ball): string {
+  const bat = surname(b.batter);
+  const bowl = surname(b.bowler);
+  const s = b.score;
+  const tail = ` ${s.battingTeam} ${s.runs}/${s.wickets}.`;
+  if (b.wicketKind) {
+    const out = surname(b.playerOut ?? b.batter);
+    const f = b.fielder ? surname(b.fielder) : '';
+    switch (b.wicketKind) {
+      case 'bowled':
+        return choose(b.seq, [`Timber! ${bowl} knocks back ${out}'s stumps.`, `Bowled him! ${out} plays all around it and ${bowl} hits the top of off.`, `Through the gate! ${bowl} cleans up ${out}.`]) + tail;
+      case 'caught':
+        return (f === bowl
+          ? `Caught and bowled! ${bowl} takes a sharp return catch to send ${out} back.`
+          : choose(b.seq, [`Gone! ${out} finds ${f}, who makes no mistake. ${bowl} strikes.`, `Taken! ${out} goes for it and ${f} holds on. Wicket for ${bowl}.`, `Up in the air... and ${f} takes it. ${out} has to walk.`])) + tail;
+      case 'lbw':
+        return choose(b.seq, [`Plumb! ${bowl} traps ${out} in front.`, `The finger goes up: ${out} is lbw to ${bowl}.`]) + tail;
+      case 'stumped':
+        return `Stumped! ${out} charges ${bowl}, misses, and ${f} whips the bails off.` + tail;
+      case 'runout':
+        return `Run out! A mix-up in the middle and ${f} hits the stumps; ${out} is short.` + tail;
+    }
+  }
+  switch (b.extraType) {
+    case 'wide':
+      return b.extraRuns >= 5 ? `Wide, and it races away to the boundary: ${b.extraRuns} extras off ${bowl}.` : choose(b.seq, [`Wide from ${bowl}, straying down leg.`, `${bowl} drifts it too wide; the umpire stretches his arms.`]);
+    case 'noball':
+      return b.runsBat ? `No-ball from ${bowl}, and ${bat} cashes in for ${b.runsBat} more.` : `No-ball! ${bowl} oversteps. Free hit coming up.`;
+    case 'bye':
+      return b.extraRuns >= 4 ? `Four byes: it beats bat and keeper.` : `Bye: it slips past the keeper and they scamper through.`;
+    case 'legbye':
+      return b.extraRuns >= 4 ? `Off the pad and away for four leg-byes.` : `Leg-bye, off the pads for a single.`;
+  }
+  switch (b.runsBat) {
+    case 0:
+      return choose(b.seq, [`Dot ball. ${bowl} beats the outside edge.`, `Defended solidly by ${bat}.`, `${bat} pushes to cover, no run.`, `Good length from ${bowl}, ${bat} leaves it alone.`]);
+    case 1:
+      return choose(b.seq, [`${bat} works it into the leg side for a single.`, `Dabbed to third man, they take one.`, `Pushed down to long-on for one.`]);
+    case 2:
+      return choose(b.seq, [`${bat} drives into the gap and comes back for two.`, `Good running: two to deep midwicket.`]);
+    case 3:
+      return `Three runs: ${bat} times it into the deep and they run hard.`;
+    case 4:
+      return choose(b.seq, [`FOUR! ${bat} drives ${bowl} through the covers.`, `FOUR! Short from ${bowl}, and ${bat} pulls it away.`, `FOUR! Glanced fine, no chance for the fielder.`, `FOUR! ${bat} punches it past the bowler.`]) + tail;
+    case 6:
+      return choose(b.seq, [`SIX! ${bat} launches ${bowl} over long-on.`, `SIX! Into the stands. ${bat} picks the length early.`, `SIX! ${bat} clears the ropes off ${bowl}.`]) + tail;
+    default:
+      return `${b.runsBat} runs.`;
+  }
+}
+
+const SYSTEM = `You are a lively Indian TV cricket commentator. Write ONE line (max 22 words) of ball-by-ball commentary.
+Use ONLY the facts given for this delivery. Do not invent shot types that contradict the facts, field positions beyond common sense, crowd sizes, records, milestones or any number not given.
+Use surnames. No hashtags, no emojis, no quotes around the line.`;
+
+export interface CommentaryOut {
+  seq: number;
+  text: string;
+  source: 'llm' | 'template';
+}
+
+/**
+ * Generates commentary off the hot path. The ball is already broadcast before this runs.
+ * If the LLM falls behind (queue > 2), older balls get template lines so commentary never lags the feed.
+ */
+export class CommentaryWorker {
+  private queue: Ball[] = [];
+  private busy = false;
+
+  constructor(
+    private llm: Llm,
+    private publish: (out: CommentaryOut, ball: Ball) => Promise<void>,
+    private timeoutMs = 2500,
+  ) {}
+
+  enqueue(ball: Ball) {
+    this.queue.push(ball);
+    void this.drain();
+  }
+
+  private async drain() {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      while (this.queue.length) {
+        while (this.queue.length > 2) {
+          const old = this.queue.shift()!;
+          await this.publish({ seq: old.seq, text: templateCommentary(old), source: 'template' }, old).catch(() => {});
+        }
+        const b = this.queue.shift()!;
+        const out = await this.generate(b);
+        await this.publish(out, b).catch(() => {});
+      }
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async generate(b: Ball): Promise<CommentaryOut> {
+    if (this.llm.enabled) {
+      const facts = describe(b);
+      const c = await this.llm.complete({ system: SYSTEM, user: facts, maxTokens: 60, temperature: 0.9, timeoutMs: this.timeoutMs });
+      const line = c?.text.split('\n')[0].replace(/^["']|["']$/g, '').trim();
+      if (line && line.length > 8 && line.length < 220 && numbersOk(line, facts)) return { seq: b.seq, text: line, source: 'llm' };
+    }
+    return { seq: b.seq, text: templateCommentary(b), source: 'template' };
+  }
+}
+
+function describe(b: Ball): string {
+  const parts = [
+    `Over ${b.over}.${b.ballInOver} (innings ${b.innings})`,
+    `Bowler: ${b.bowler}`,
+    `Batter on strike: ${b.batter}`,
+    `Runs off the bat: ${b.runsBat}`,
+  ];
+  if (b.extraType) parts.push(`Extra: ${b.extraType} (${b.extraRuns} run${b.extraRuns === 1 ? '' : 's'})`);
+  if (b.runsBat === 4) parts.push('Boundary: four');
+  if (b.runsBat === 6) parts.push('Boundary: six');
+  if (b.wicketKind) parts.push(`WICKET: ${b.playerOut} out, ${b.wicketKind}${b.fielder ? `, fielder ${b.fielder}` : ''}`);
+  parts.push(`Score after the ball: ${b.score.battingTeam} ${b.score.runs}/${b.score.wickets} in ${b.score.overs} overs`);
+  if (b.score.target) parts.push(`Target ${b.score.target}`);
+  return parts.join('\n');
+}
+
+/** Commentary may only mention numbers present in the ball facts. */
+function numbersOk(line: string, facts: string): boolean {
+  const allowed = new Set([...facts.matchAll(/\d+(?:\.\d+)?/g)].map((m) => String(Number(m[0]))));
+  return [...line.matchAll(/\d+(?:\.\d+)?/g)].every((m) => allowed.has(String(Number(m[0]))));
+}
