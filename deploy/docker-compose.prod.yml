@@ -1,0 +1,62 @@
+# Production: Caddy (HTTPS) -> 2 API/WebSocket instances -> Postgres + Redis, on one box.
+# Redis pub/sub fans every ball out across both instances; a Postgres advisory lock elects the
+# single simulator leader. Kill either API container and the other keeps serving / takes over.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [api1, api2]
+
+  api1: &api
+    image: krikbuzz:latest
+    build: { context: .., dockerfile: Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      INSTANCE_ID: api1
+      DATABASE_URL: postgres://krik:${POSTGRES_PASSWORD}@postgres:5432/krik
+      REDIS_URL: redis://redis:6379
+      TRUST_PROXY: "true"
+      LOG_LEVEL: warn
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+    ulimits:
+      nofile: { soft: 65535, hard: 65535 }
+
+  api2:
+    <<: *api
+    environment:
+      INSTANCE_ID: api2
+      DATABASE_URL: postgres://krik:${POSTGRES_PASSWORD}@postgres:5432/krik
+      REDIS_URL: redis://redis:6379
+      TRUST_PROXY: "true"
+      LOG_LEVEL: warn
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: krik
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: krik
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krik"]
+      interval: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+volumes:
+  pgdata:
+  caddy_data:

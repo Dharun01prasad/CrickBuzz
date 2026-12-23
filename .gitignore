@@ -9,3 +9,5 @@ coverage/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+deploy/.env
+deploy/.env.*
