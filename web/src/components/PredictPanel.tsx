@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Lock, Trophy } from 'lucide-react';
 import { BUCKETS, currentInnings, predictionOpenFor, type Bucket, type LeaderboardEntry, type MatchScore } from '@krik/shared';
 import { api, ApiError } from '../lib/api';
@@ -35,6 +35,7 @@ export function PredictPanel({
   const [mine, setMine] = useState<Prediction[] | null>(null);
   const [busy, setBusy] = useState<Bucket | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const prevMine = useRef<Prediction[] | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -44,6 +45,18 @@ export function PredictPanel({
     const ctl = new AbortController();
     api<{ predictions: Prediction[] }>(`/api/matches/${matchId}/predictions/me`, { signal: ctl.signal })
       .then((r) => {
+        // Celebrate calls that were just scored (pending before, points now).
+        const before = new Map((prevMine.current ?? []).map((p) => [`${p.cycle}:${p.innings}:${p.over}`, p.points]));
+        for (const p of r.predictions) {
+          const key = `${p.cycle}:${p.innings}:${p.over}`;
+          if (before.has(key) && before.get(key) === null && p.points !== null) {
+            if (p.actualRuns === null) toast(`Over ${p.over + 1} wasn't bowled, so that call is void`, 'info');
+            else if (p.points === 10) toast(`Spot on! Over ${p.over + 1} went ${p.actualRuns}: +10 points`, 'good');
+            else if (p.points === 3) toast(`Close call on over ${p.over + 1} (${p.actualRuns} runs): +3 points`, 'good');
+            else toast(`Over ${p.over + 1} went ${p.actualRuns}. No points this time`, 'info');
+          }
+        }
+        prevMine.current = r.predictions;
         setMine(r.predictions);
         setLoadError(null);
       })
