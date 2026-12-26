@@ -22,7 +22,11 @@ DEPLOY="$ROOT/deploy"
 KEYDIR="$DEPLOY/.keys"
 KEY="$KEYDIR/$KEY_NAME.pem"
 ENVF="$DEPLOY/.env"
-AWS="aws --region $REGION --output text"
+# aws.exe on Windows prints CRLF; strip it (pipefail keeps aws's exit status).
+awsq() { aws --region "$REGION" --output text "$@" | tr -d '\r'; }
+AWS=awsq
+# aws.exe on Windows needs a Windows path inside file:// URLs.
+winpath() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 
 log() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
 
@@ -54,7 +58,7 @@ provision() {
     log "creating instance $NAME ($BUNDLE, $BLUEPRINT) in $REGION"
     $AWS lightsail create-instances --instance-names "$NAME" \
       --availability-zone "${REGION}a" --blueprint-id "$BLUEPRINT" --bundle-id "$BUNDLE" \
-      --key-pair-name "$KEY_NAME" --user-data "file://$DEPLOY/lightsail-init.sh" \
+      --key-pair-name "$KEY_NAME" --user-data "file://$(winpath "$DEPLOY/lightsail-init.sh")" \
       --tags key=project,value=krikbuzz >/dev/null
   fi
 
@@ -76,7 +80,12 @@ provision() {
     ssh_ 'test -f /var/lib/krik-ready' 2>/dev/null && break
     sleep 5
   done
-  ssh_ 'docker compose version'
+  if ! ssh_ 'test -f /var/lib/krik-ready'; then
+    echo "first-boot setup did not finish; its log:" >&2
+    ssh_ 'sudo tail -40 /var/log/krik-init.log' >&2 || true
+    exit 1
+  fi
+  ssh_ 'sudo docker compose version'
 }
 
 write_env() {
