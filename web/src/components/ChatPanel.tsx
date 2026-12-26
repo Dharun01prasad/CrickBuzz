@@ -134,7 +134,7 @@ export function ChatPanel({ matchId, messages, compact = false }: { matchId: str
       <form onSubmit={submit} className="border-t border-line p-3">
         {user ? (
           <>
-            <div className="mb-2 flex gap-1.5 overflow-x-auto scroll-thin" role="group" aria-label="Quick reactions">
+            <div className="mb-2 flex gap-1.5 overflow-x-auto scroll-thin pr-6 [mask-image:linear-gradient(to_right,black_85%,transparent)]" role="group" aria-label="Quick reactions">
               {QUICK.map((q) => (
                 <button
                   key={q}
