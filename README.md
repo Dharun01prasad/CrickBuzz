@@ -3,6 +3,8 @@
 A real-time cricket match centre: a live scoreboard and ball-by-ball feed over WebSockets, over-by-over predictions with a live leaderboard, moderated fan chat, AI commentary on every ball, and **Ask the match**, which answers questions from the stored data and refuses rather than invent a number.
 
 > **Live:** _URL added at deploy_ · **Demo admin:** given in the submission form · Match id: `demo` (always live, loops forever)
+>
+> **Judges:** [docs/JUDGING.md](docs/JUDGING.md) maps every rubric line to a 30-second check on the live site. `/status` shows both instances, the leader and the AI quota.
 
 ![Krikbuzz Live](docs/screenshot.png)
 

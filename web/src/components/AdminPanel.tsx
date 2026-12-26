@@ -31,7 +31,7 @@ export function AdminPanel({ matchId, sim }: { matchId: string; sim: { running: 
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {sim?.running ? (
-          <button className="btn btn-ghost !py-1.5 !text-[13px]" disabled={busy} onClick={() => run({ action: 'pause' }, 'Simulator paused')}>
+          <button className="btn btn-ghost !py-1.5 !text-[13px]" disabled={busy} onClick={() => run({ action: 'pause' }, 'Paused. Resumes by itself within 60 s, so the demo stays live')}>
             <Pause className="h-3.5 w-3.5" aria-hidden="true" /> Pause
           </button>
         ) : (
