@@ -8,12 +8,15 @@ const browser = await chromium.launch();
 let serious = 0;
 
 async function audit(name, viewport, step) {
-  const ctx = await browser.newContext({ viewport, colorScheme: 'dark' });
+  // Audit the settled UI: with reduced motion the fade-ins and flashes finish in 1 ms, so axe never
+  // measures contrast on a row that is still fading in (a live ball can land mid-audit).
+  const ctx = await browser.newContext({ viewport, colorScheme: 'dark', reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
   if (step) await step(page);
   await page.waitForTimeout(500);
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze();
   console.log(`\n## ${name}: ${r.violations.length} violation types, ${r.passes.length} passing rules`);
   for (const v of r.violations) {
