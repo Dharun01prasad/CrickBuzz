@@ -6,6 +6,13 @@ The production stack is one small box running Docker Compose. Caddy handles HTTP
 
 Lightsail's $5 Linux plan gives 512 MB RAM, 2 vCPUs, 20 GB SSD, 1 TB transfer and a public IPv4 at a flat price.
 
+### 0. What you need on your machine
+
+- Docker Desktop, running (the image is built locally and shipped over SSH, so the box never has to compile anything).
+- Git Bash on Windows, or any bash on macOS or Linux.
+- The AWS CLI configured for `krikbuzz-deploy` (`aws sts get-caller-identity` works).
+- The root `.env` with the Groq and Gemini keys.
+
 ### 1. Permission for the deploy user
 
 The IAM user that `aws configure` uses needs Lightsail access:
@@ -33,6 +40,22 @@ It does the following:
 6. Waits for `https://<ip-with-dashes>.sslip.io/api/health`. Caddy obtains a Let's Encrypt certificate for the sslip.io hostname automatically.
 
 Later deploys run `deploy/lightsail.sh deploy`. You can also run `deploy/lightsail.sh logs` to follow the logs, or `deploy/lightsail.sh ssh` for a shell on the box.
+
+### 3. Check it, then tidy up
+
+```bash
+URL=https://<ip-with-dashes>.sslip.io
+node scripts/contract.mjs $URL                         # 13 API contract checks (set ADMIN_EMAIL / ADMIN_PASSWORD from deploy/.env to include admin)
+node scripts/loadtest.mjs $URL 50 30                   # the judges' 50-client test
+node scripts/a11y.mjs $URL && node scripts/offline-check.mjs $URL
+deploy/lightsail.sh cleanup                            # removes the test accounts, their predictions and chat lines
+```
+
+The contract script signs up throwaway `ct-…@example.com` users who predict and chat, so run `cleanup` afterwards to keep the public leaderboard and chat clean.
+
+### If Lightsail is refused even with the policy
+
+When the error mentions a *service control policy*, the AWS Organization blocks Lightsail for this account, just as it blocks EC2. An IAM policy cannot override that. Either ask the organization admin to allow `lightsail:*`, or run `deploy/lightsail.sh` with credentials from a standalone AWS account (`AWS_PROFILE=other deploy/lightsail.sh`). Failing both, use one of the hosts below.
 
 **The admin credentials for judges** are `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `deploy/.env`.
 
