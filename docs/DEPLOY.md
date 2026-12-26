@@ -67,6 +67,16 @@ cp .env.example .env    # DOMAIN (a hostname pointing at the box), secrets, admi
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
+## Any Ubuntu server (Hetzner, DigitalOcean, Vultr and others)
+
+The same script sets up a server you already have. Create an Ubuntu 24.04 server with a public IPv4 and at least 1 GB of RAM, add your SSH public key when creating it, and run this from Git Bash:
+
+```bash
+HOST=203.0.113.10 SSH_USER=root SSH_KEY=~/.ssh/id_ed25519 deploy/lightsail.sh vps
+```
+
+`vps` runs the first-boot setup (swap, kernel limits, Docker) over SSH, then deploys exactly as on Lightsail. Keep `HOST`, `SSH_USER` and `SSH_KEY` set for `logs`, `ssh` and `cleanup`. Ports 22, 80 and 443 must be open if the provider has a firewall.
+
 ## Single-container platforms (Railway, Render, Fly, Koyeb)
 
 The image runs standalone. It needs only `DATABASE_URL`, and `REDIS_URL` if you run more than one replica. It listens on `PORT`, serves the web client and runs migrations at boot. Avoid plans that sleep when idle, because the demo match must keep bowling.

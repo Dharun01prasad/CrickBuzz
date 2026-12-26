@@ -30,8 +30,13 @@ winpath() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 
 log() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
 
-ip() { $AWS lightsail get-static-ip --static-ip-name "$IP_NAME" --query 'staticIp.ipAddress' 2>/dev/null || true; }
-ssh_() { ssh -i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 "ubuntu@$(ip)" "$@"; }
+# Any Ubuntu server works too: HOST=1.2.3.4 [SSH_USER=root] [SSH_KEY=~/.ssh/id_ed25519] deploy/lightsail.sh vps
+HOST="${HOST:-}"
+SSH_USER="${SSH_USER:-ubuntu}"
+[ -n "${SSH_KEY:-}" ] && KEY="$SSH_KEY"
+
+ip() { if [ -n "$HOST" ]; then echo "$HOST"; else $AWS lightsail get-static-ip --static-ip-name "$IP_NAME" --query 'staticIp.ipAddress' 2>/dev/null || true; fi; }
+ssh_() { ssh -i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 "$SSH_USER@$(ip)" "$@"; }
 scp_() { scp -i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 "$@"; }
 
 rootenv() { # read KEY (case-insensitive, any of several names) from the root .env, tolerating `K = "v"`
@@ -46,8 +51,8 @@ provision() {
   mkdir -p "$KEYDIR"
   if [ ! -f "$KEY" ]; then
     log "creating key pair $KEY_NAME"
-    $AWS lightsail create-key-pair --key-pair-name "$KEY_NAME" --query 'privateKeyBase64' > "$KEY"
-    chmod 600 "$KEY"
+    $AWS lightsail create-key-pair --key-pair-name "$KEY_NAME" --query 'privateKeyBase64' > "$KEY.tmp"
+    mv "$KEY.tmp" "$KEY" && chmod 600 "$KEY"
   fi
 
   if ! $AWS lightsail get-instance --instance-name "$NAME" >/dev/null 2>&1; then
@@ -88,6 +93,18 @@ provision() {
   ssh_ 'sudo docker compose version'
 }
 
+vps() { # the same first-boot setup, run over SSH on a server you already have
+  [ -n "$HOST" ] || { echo "set HOST to the server's public IPv4" >&2; exit 2; }
+  log "setting up $SSH_USER@$HOST (swap, kernel limits, Docker)"
+  ssh_ 'sudo bash -s' < "$DEPLOY/lightsail-init.sh" || true
+  if ! ssh_ 'test -f /var/lib/krik-ready'; then
+    echo "setup did not finish; its log:" >&2
+    ssh_ 'sudo tail -40 /var/log/krik-init.log' >&2 || true
+    exit 1
+  fi
+  ssh_ 'sudo docker compose version'
+}
+
 write_env() {
   local domain="$(ip | tr . -).sslip.io"
   if [ ! -f "$ENVF" ]; then
@@ -116,8 +133,8 @@ deploy() {
   log "shipping image"
   docker save krikbuzz:latest | gzip -1 > "$DEPLOY/.keys/krikbuzz.tar.gz"
   ssh_ 'mkdir -p ~/krik'
-  scp_ "$DEPLOY/.keys/krikbuzz.tar.gz" "$DEPLOY/docker-compose.prod.yml" "$DEPLOY/Caddyfile" "ubuntu@$(ip):krik/"
-  scp_ "$ENVF" "ubuntu@$(ip):krik/.env"
+  scp_ "$DEPLOY/.keys/krikbuzz.tar.gz" "$DEPLOY/docker-compose.prod.yml" "$DEPLOY/Caddyfile" "$SSH_USER@$(ip):krik/"
+  scp_ "$ENVF" "$SSH_USER@$(ip):krik/.env"
   log "starting stack"
   ssh_ 'cd ~/krik && gunzip -c krikbuzz.tar.gz | sudo docker load && rm krikbuzz.tar.gz &&
         sudo docker compose -p krik -f docker-compose.prod.yml up -d --no-build --remove-orphans &&
@@ -135,6 +152,7 @@ deploy() {
 case "${1:-all}" in
   all) provision; deploy ;;
   provision) provision ;;
+  vps) vps; deploy ;;
   deploy) deploy ;;
   ssh) shift; ssh_ "$@" ;;
   cleanup) ssh_ "cd ~/krik && sudo docker compose -p krik -f docker-compose.prod.yml exec -T postgres psql -U krik -d krik -c \"DELETE FROM users WHERE email ~ '^ct2?-.*@example\\.com\$' OR email ~ '^shot[0-9]+@test\\.dev\$' OR email ~ '^lt-.*@example\\.com\$';\"" ;;
@@ -148,5 +166,5 @@ case "${1:-all}" in
     $AWS lightsail release-static-ip --static-ip-name "$IP_NAME" >/dev/null || true
     $AWS lightsail delete-key-pair --key-pair-name "$KEY_NAME" >/dev/null 2>&1 || true
     log "done; nothing left that bills" ;;
-  *) echo "usage: $0 [all|provision|deploy|ssh|logs|ip|cleanup|destroy]" >&2; exit 2 ;;
+  *) echo "usage: $0 [all|provision|vps|deploy|ssh|logs|ip|cleanup|destroy]" >&2; exit 2 ;;
 esac
