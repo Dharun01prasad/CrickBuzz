@@ -73,4 +73,26 @@ describe('websocket hub', () => {
   it('rejects unknown matches', async () => {
     await expect(connectWs(t.url, 'matchId=nope')).rejects.toBeTruthy();
   });
+
+  it('caps replay to the window and says so in hello', async () => {
+    // Runs last: restarts the shared app with a tiny window.
+    await t.stop();
+    t = await startTestApp({ REPLAY_WINDOW: '10' });
+    const tok = await adminToken(t);
+    await bowl(t, tok, 14);
+    const last = (await t.app.inject({ method: 'GET', url: '/api/matches/demo' })).json().match.lastSeq;
+    const c = await connectWs(t.url, 'matchId=demo&since=0');
+    await c.waitFor((m) => m.some((x) => x.type === 'replay_done'));
+    const hello = c.messages.find((x) => x.type === 'hello');
+    expect(hello.truncated).toBe(true);
+    expect(hello.replayFrom).toBe(last - 10);
+    expect(seqs(c.balls())).toEqual(Array.from({ length: 10 }, (_, i) => last - 9 + i));
+    c.close();
+    // Inside the window nothing is truncated.
+    const d = await connectWs(t.url, `matchId=demo&since=${last - 3}`);
+    await d.waitFor((m) => m.some((x) => x.type === 'replay_done'));
+    expect(d.messages.find((x) => x.type === 'hello').truncated).toBe(false);
+    expect(seqs(d.balls())).toEqual([last - 2, last - 1, last]);
+    d.close();
+  });
 });

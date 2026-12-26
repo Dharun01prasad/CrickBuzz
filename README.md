@@ -143,10 +143,12 @@ The order of operations closes the race between "what's in the DB" and "what's l
 
 1. **The simulator inserts the ball first, then publishes it.** Anything published is already queryable.
 2. On connect, the hub **adds the socket to the room in "replaying" mode**. Live messages for it are queued, not sent.
-3. It queries `seq > since` in pages of 1000 and sends them in order.
+3. It queries `seq > since` in pages of 500 and sends them in order.
 4. It flushes the queue, **skipping any ball with `seq ≤` the last one sent**, then switches the socket to live and sends `replay_done`.
 
 Any ball is either in the query result (inserted before step 3) or in the queue (published after step 2), and duplicates are dropped by seq. The client also ignores `seq ≤ lastSeq`. If it ever sees a gap, it reconnects with `since=lastSeq`. Reconnects use exponential backoff with jitter.
+
+**Replay window.** Because the demo loops forever, `seq` grows without bound, and `since=0` after a few days would mean tens of thousands of balls per socket. A reconnect therefore replays at most the last **1,000 balls**, about 40 minutes of play (`REPLAY_WINDOW`). `hello` says `truncated: true` when the window applied, and the client then rebuilds the current match from REST. Full history stays available, paginated, from `GET /api/matches/:id/balls?since=`. This is covered by an integration test.
 
 Fan-out is cheap: each message is `JSON.stringify`'d once and the same string is written to every socket. Slow consumers (over 4 MB buffered) are dropped and resume via `since`. Heartbeat pings run every 25 s.
 

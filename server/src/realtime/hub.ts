@@ -17,6 +17,8 @@ interface Client {
 
 export interface HubDeps {
   bus: Bus;
+  /** Most balls a reconnect replays (default REPLAY_WINDOW). */
+  replayWindow?: number;
   instanceId: string;
   /** Balls after `since`, ascending, at most `limit`. */
   ballsSince(matchId: string, since: number, limit: number): Promise<Ball[]>;
@@ -25,7 +27,14 @@ export interface HubDeps {
   log: { info: (...a: unknown[]) => void; warn: (...a: unknown[]) => void };
 }
 
-const REPLAY_PAGE = 1000;
+const REPLAY_PAGE = 500;
+/**
+ * Replay covers at most the last REPLAY_WINDOW balls (~40 min of play). The demo loops forever, so
+ * `since=0` would otherwise mean tens of thousands of balls per socket. Older history stays available,
+ * paginated, from GET /api/matches/:id/balls. The hello message says when the window applied.
+ */
+export const REPLAY_WINDOW = 1000;
+
 const MAX_BUFFERED = 4 * 1024 * 1024; // drop a client that falls this far behind; it reconnects with ?since
 const HEARTBEAT_MS = 25_000;
 
@@ -75,7 +84,9 @@ export class Hub {
     this.presenceTimer.unref();
   }
 
-  private async onConnection(ws: WebSocket, matchId: string, since: number | null) {
+  private async onConnection(ws: WebSocket, matchId: string, requested: number | null) {
+    const floor = Math.max(0, this.deps.lastSeq(matchId) - (this.deps.replayWindow ?? REPLAY_WINDOW));
+    const since = requested === null ? null : Math.max(requested, floor);
     const client: Client = { ws, matchId, lastSeq: since ?? -1, replaying: since !== null, queue: [], alive: true };
     // Join the room first, so nothing published during the replay query is missed: it is queued.
     let room = this.rooms.get(matchId);
@@ -93,7 +104,7 @@ export class Hub {
 
     this.send(
       client,
-      JSON.stringify({ type: 'hello', matchId, lastSeq: this.deps.lastSeq(matchId), replayFrom: since, serverTime: Date.now() } satisfies ServerMessage),
+      JSON.stringify({ type: 'hello', matchId, lastSeq: this.deps.lastSeq(matchId), replayFrom: since, truncated: requested !== null && since !== requested, serverTime: Date.now() } satisfies ServerMessage),
     );
 
     if (since === null) return;

@@ -234,6 +234,14 @@ export class LiveStore {
   private handle(msg: ServerMessage) {
     switch (msg.type) {
       case 'hello':
+        if (msg.truncated) {
+          // Away longer than the server's replay window: rebuild the current match from REST instead.
+          const old = this.ws;
+          this.ws = null; // detach first, so its close event doesn't schedule a reconnect
+          old?.close();
+          void this.load();
+          return;
+        }
         this.set({ conn: msg.replayFrom === null ? 'live' : this.state.conn });
         return;
       case 'replay_done':
