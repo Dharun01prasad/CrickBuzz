@@ -2,7 +2,7 @@
 
 A real-time cricket match centre: a live scoreboard and ball-by-ball feed over WebSockets, over-by-over predictions with a live leaderboard, moderated fan chat, AI commentary on every ball, and **Ask the match**, which answers questions from the stored data and refuses rather than invent a number.
 
-> **Live:** _URL added at deploy_ · **Demo admin:** given in the submission form · Match id: `demo` (always live, loops forever)
+> **Live:** https://13-127-91-103.sslip.io · **Demo admin:** given in the submission form · Match id: `demo` (always live, loops forever)
 >
 > **Judges:** [docs/JUDGING.md](docs/JUDGING.md) maps every rubric line to a 30-second check on the live site. `/status` shows both instances, the leader and the AI quota.
 
@@ -155,6 +155,8 @@ Any ball is either in the query result (inserted before step 3) or in the queue 
 **Replay window.** Because the demo loops forever, `seq` grows without bound, and `since=0` after a few days would mean tens of thousands of balls per socket. A reconnect therefore replays at most the last **1,000 balls**, about 40 minutes of play (`REPLAY_WINDOW`). `hello` says `truncated: true` when the window applied, and the client then rebuilds the current match from REST. Full history stays available, paginated, from `GET /api/matches/:id/balls?since=`. This is covered by an integration test.
 
 Fan-out is cheap: each message is `JSON.stringify`'d once and the same string is written to every socket. Slow consumers (over 4 MB buffered) are dropped and resume via `since`. Heartbeat pings run every 25 s.
+
+**On the live server (Lightsail, Mumbai):** contract 13/13; 50 clients with 0 missed deliveries and p95 269 ms measured from outside India's network edge (0 over 1 s); 25/25 clients replayed in order after a forced disconnect; axe 0 serious or critical; offline scorecard served by the service worker. The whole stack used about 170 MB.
 
 **Measured:** 100 clients through Caddy across 2 instances had 0 missed deliveries, p95 latency **102 ms**, and 50/50 clients replayed in order after a forced disconnect (`npm run loadtest`). A soak of 8 back-to-back rounds (100 clients × 60 s each) on the 512 MB-limited stack passed every round, with p95 between 54 and 99 ms and API memory flat at about 50 MB per instance.
 

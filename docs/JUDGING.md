@@ -1,6 +1,6 @@
 # Judging guide
 
-Each rubric line has a quick check you can run against the live URL, with a pointer to the code and tests behind it. Replace `$URL` with the live link. `npm run contract -- $URL` runs most of these checks automatically (13 of them).
+Each rubric line has a quick check you can run against the live URL, with a pointer to the code and tests behind it. Replace `$URL` with the live link, https://13-127-91-103.sslip.io. `npm run contract -- $URL` runs most of these checks automatically (13 of them).
 
 | | Rubric | See it in 30 seconds | Where it lives |
 |---|---|---|---|
