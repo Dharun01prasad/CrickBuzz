@@ -86,6 +86,7 @@ export function ChatPanel({ matchId, messages, compact = false }: { matchId: str
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
         }}
         className="scroll-thin flex-1 space-y-3 overflow-y-auto px-4 py-3"
+        tabIndex={0}
         aria-live="polite"
         aria-relevant="additions"
         aria-label="Chat messages"
@@ -147,7 +148,7 @@ export function ChatPanel({ matchId, messages, compact = false }: { matchId: str
               </button>
             </div>
             <div className="mt-2 flex items-center justify-between text-[11px] text-faint">
-              <span className="flex items-center gap-1" aria-label={`${Math.max(0, left)} of ${LIMIT} messages left in this 10 second window`}>
+              <span className="flex items-center gap-1" role="img" aria-label={`${Math.max(0, left)} of ${LIMIT} messages left in this 10 second window`}>
                 {Array.from({ length: LIMIT }, (_, i) => (
                   <span key={i} className={`h-1.5 w-3 rounded-full ${i < left ? 'bg-lime/70' : 'bg-turf-3'}`} aria-hidden="true" />
                 ))}

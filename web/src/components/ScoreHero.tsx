@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { currentInnings, oversString, runRate, snapshot, type Ball, type MatchScore, type TeamInfo } from '@krik/shared';
+import { currentInnings, oversString, projectedScore, runRate, snapshot, winProbability, type Ball, type MatchScore, type TeamInfo } from '@krik/shared';
 import { BallChip, EmptyChip } from './BallChip';
 import type { LiveStore } from '../lib/live';
 
@@ -45,6 +45,8 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
   const lastOver = inn.overs[inn.overs.length - 1];
   const bowler = lastOver ? inn.bowlers.find((b) => b.name === lastOver.bowler) : undefined;
   const innBreak = live && score.current === 2 && inn.overs.length === 0;
+  const win = winProbability(score);
+  const proj = projectedScore(score);
 
   const flash = moment ? { four: 'var(--color-four)', six: 'var(--color-lime)', out: 'var(--color-out)' }[moment.kind] : undefined;
 
@@ -65,7 +67,7 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
             {live ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-live/15 px-2 py-0.5">
                 <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-live" aria-hidden="true" />
-                <span className="label !text-[10px] !text-live">Live</span>
+                <span className="label !text-[10px] !text-[#ff8a8a]">Live</span>
               </span>
             ) : (
               <span className="label rounded-full bg-turf-3 px-2 py-0.5 !text-[10px]">Result</span>
@@ -102,12 +104,15 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
           <Stat label="CRR" value={snap.runRate.toFixed(2)} />
           {snap.target !== null && <Stat label="Target" value={String(snap.target)} />}
           {snap.requiredRate !== null && <Stat label="RRR" value={snap.requiredRate.toFixed(2)} accent />}
+          {proj && <Stat label="Projected" value={String(proj.atCurrent)} title={`At the current rate of ${proj.rate.toFixed(2)} an over. At 2 an over more: ${proj.atPlus2}.`} />}
           {other && (
             <div className="flex items-center gap-2">
-              <TeamMark team={teams[other.battingTeam]} size="sm" />
-              <span className="num text-dim">
+              <dt>
+                <TeamMark team={teams[other.battingTeam]} size="sm" />
+              </dt>
+              <dd className="num text-dim">
                 {other.runs}/{other.wickets} ({oversString(other.legalBalls)})
-              </span>
+              </dd>
             </div>
           )}
         </dl>
@@ -118,6 +123,7 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
             <strong className="num">{ballsLeft}</strong> ball{ballsLeft === 1 ? '' : 's'}
           </p>
         )}
+        {win && !innBreak && live && <WinBar chasing={teams[shownInn.battingTeam]} defending={teams[shownInn.bowlingTeam]} p={win.chasing} />}
         {innBreak && (
           <p className="mt-3 rounded-lg bg-turf-2 px-3 py-2 text-sm">
             Innings break. <strong>{teams[inn.battingTeam].name}</strong> need <strong className="num text-lime">{score.target}</strong> to win.
@@ -132,7 +138,7 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
               <span>{thisOver ? `Over ${thisOver.over + 1}` : 'This over'}</span>
               <span className="num normal-case tracking-normal text-faint">{thisOver ? `${thisOver.runs} run${thisOver.runs === 1 ? '' : 's'}` : ''}</span>
             </div>
-            <div className="flex flex-wrap gap-1.5" aria-label={`This over: ${overBalls.join(', ') || 'no balls yet'}`}>
+            <div className="flex flex-wrap gap-1.5" role="img" aria-label={`This over: ${overBalls.join(', ') || 'no balls yet'}`}>
               {overBalls.map((c, i) => (
                 <ChipFromLabel key={`${thisOver?.over}-${i}`} label={c} fresh={i === overBalls.length - 1} />
               ))}
@@ -178,7 +184,7 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
                     {b.name === inn.striker ? (
                       <>
                         {b.name}
-                        <span className="ml-1 text-lime" aria-label="on strike">
+                        <span className="ml-1 text-lime" role="img" aria-label="on strike">
                           *
                         </span>
                       </>
@@ -218,9 +224,32 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
   );
 }
 
-function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+/** Win predictor: a transparent formula over runs needed, balls left and wickets in hand (not AI). */
+function WinBar({ chasing, defending, p }: { chasing: TeamInfo; defending: TeamInfo; p: number }) {
   return (
-    <div className="flex items-baseline gap-1.5">
+    <div className="mt-3" role="group" aria-label={`Win predictor: ${chasing.short} ${p} percent, ${defending.short} ${100 - p} percent`}>
+      <div className="mb-1.5 flex items-baseline justify-between text-xs">
+        <span className="num text-sm">
+          {chasing.short} <span className="text-chalk">{p}%</span>
+        </span>
+        <span className="label !text-[9px]" title="Estimate from runs needed, balls left and wickets in hand. A formula, not AI.">
+          Win predictor
+        </span>
+        <span className="num text-sm">
+          <span className="text-chalk">{100 - p}%</span> {defending.short}
+        </span>
+      </div>
+      <div className="flex h-1.5 overflow-hidden rounded-full bg-turf-3" aria-hidden="true">
+        <div className="h-full transition-[width] duration-700 ease-out" style={{ width: `${p}%`, background: chasing.color }} />
+        <div className="h-full flex-1" style={{ background: defending.color, opacity: 0.85 }} />
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value, accent, title }: { label: string; value: string; accent?: boolean; title?: string }) {
+  return (
+    <div className="flex items-baseline gap-1.5" title={title}>
       <dt className="label !text-[10px]">{label}</dt>
       <dd className={`num text-base ${accent ? 'text-lime' : ''}`}>{value}</dd>
     </div>

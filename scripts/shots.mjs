@@ -62,7 +62,7 @@ await shoot('mobile-ask', { width: 390, height: 844 }, async (p) => {
   await p.getByRole('button', { name: 'Who is the top scorer?' }).click();
   await p.waitForTimeout(700);
   await p.getByLabel('Your question').fill("What's Kulkarni's career average?");
-  await p.locator('form button[type=submit]').last().click();
+  await p.getByLabel('Your question').press('Enter');
   await p.waitForTimeout(700);
 });
 await shoot('mobile-card', { width: 390, height: 844 }, async (p) => {

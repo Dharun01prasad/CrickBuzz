@@ -21,9 +21,9 @@ export function TopBar({ conn, extra }: { conn: ConnState; extra?: React.ReactNo
             <circle cx="32" cy="32" r="22" fill="var(--color-lime)" />
             <path d="M18 23c8 5 20 5 28 0M18 41c8-5 20-5 28 0" stroke="var(--color-pitch)" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeDasharray="1 5" />
           </svg>
-          <span className="text-[17px] font-extrabold tracking-tight" style={{ fontVariationSettings: "'wdth' 112" }}>
-            krikbuzz<span className="text-lime">.</span>live
-          </span>
+          <h1 className="text-[17px] font-extrabold tracking-tight" style={{ fontVariationSettings: "'wdth' 112" }}>
+            krikbuzz<span className="text-lime">.</span>live<span className="sr-only">: live cricket match centre</span>
+          </h1>
         </a>
         <div className="flex items-center gap-2">
           {extra}

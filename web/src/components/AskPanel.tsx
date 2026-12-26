@@ -141,7 +141,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
         )}
       </header>
 
-      <div className="scroll-thin max-h-[52dvh] min-h-[180px] flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div className="scroll-thin max-h-[52dvh] min-h-[180px] flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite" tabIndex={0} role="log" aria-label="Questions and answers">
         {thread.length === 0 && (
           <div>
             <p className="text-sm text-dim">Ask about this match: scores, players, partnerships, the chase. Answers come from the live data, and the AI won't make up a number.</p>
@@ -175,7 +175,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
                   {t.error}
                 </p>
               ) : (
-                <div className="flex items-center gap-1.5 py-1" aria-label="Thinking">
+                <div className="flex items-center gap-1.5 py-1" role="status" aria-label="Thinking">
                   {[0, 1, 2].map((i) => (
                     <span key={i} className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-dim" style={{ animationDelay: `${i * 160}ms` }} />
                   ))}

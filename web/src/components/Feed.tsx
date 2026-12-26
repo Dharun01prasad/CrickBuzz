@@ -36,7 +36,7 @@ export function Feed({ balls, score, loading }: { balls: Ball[]; score: MatchSco
 
   if (loading) {
     return (
-      <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading commentary">
+      <div className="space-y-3 p-4" role="status" aria-busy="true" aria-label="Loading commentary">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="flex items-center gap-3">
             <div className="skeleton h-4 w-8" />
@@ -118,7 +118,7 @@ const BallRow = memo(function BallRow({ b, fresh }: { b: Ball; fresh: boolean })
             )}
           </p>
         ) : (
-          <div className="mt-1.5 h-3.5 w-3/4 skeleton" aria-label="Commentary loading" />
+          <div className="mt-1.5 h-3.5 w-3/4 skeleton" role="status" aria-label="Commentary loading" />
         )}
       </div>
       {big && (

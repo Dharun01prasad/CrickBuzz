@@ -1,4 +1,4 @@
-import type { MatchScore } from '@krik/shared';
+import { winProbability, type MatchScore } from '@krik/shared';
 import { buildFacts, factNumbers, ungroundedNumbers, type BatterFact, type BowlerFact, type MatchFacts } from './facts.js';
 import type { Llm } from './llm.js';
 
@@ -195,7 +195,10 @@ export async function ask(score: MatchScore, question: string, llm: Llm): Promis
   // Forecasts are not data. Say so, and give the facts that do exist instead of guessing.
   if (FORECAST.test(q) && !f.match.result) {
     const now = f.innings.map((i) => `${i.battingTeam} ${i.score} (${i.overs} ov)`).join(', ');
-    return { answer: `I can't forecast what hasn't happened: the data only covers balls already bowled. Right now: ${now}.`, source: 'refusal', intent: 'forecast' };
+    const wp = winProbability(score);
+    const chasing = score.innings[1] ? score.meta.teams[score.innings[1].battingTeam].short : null;
+    const est = wp && chasing ? ` The win predictor, a formula on runs needed, balls left and wickets in hand, gives ${chasing} ${wp.chasing}%.` : '';
+    return { answer: `I can't forecast what hasn't happened: the data only covers balls already bowled. Right now: ${now}.${est}`, source: 'refusal', intent: 'forecast' };
   }
 
   const player = findPlayer(f, q);

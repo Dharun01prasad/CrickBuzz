@@ -20,9 +20,12 @@
     "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w web",
     "db:up": "docker compose up -d postgres redis",
     "loadtest": "node scripts/loadtest.mjs",
-    "contract": "node scripts/contract.mjs"
+    "contract": "node scripts/contract.mjs",
+    "a11y": "node scripts/a11y.mjs",
+    "shots": "node scripts/shots.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "playwright": "^1.66.1"
   }
 }

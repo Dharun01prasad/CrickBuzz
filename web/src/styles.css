@@ -21,7 +21,7 @@
   --color-line-strong: #34423a;
   --color-chalk: #eef2ec;
   --color-dim: #9aa59d;
-  --color-faint: #66726a;
+  --color-faint: #8a958d; /* >= 4.5:1 on every surface */
 
   --color-lime: #c8f43c;
   --color-lime-deep: #9bc41a;
@@ -29,7 +29,7 @@
   --color-six: #c8f43c;
   --color-out: #ff4d4d;
   --color-extra: #f5b83d;
-  --color-live: #ff4d4d;
+  --color-live: #ff5c5c;
 
   --radius-card: 14px;
   --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 10px 30px -12px rgb(0 0 0 / 0.6);
