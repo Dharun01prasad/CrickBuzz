@@ -1,5 +1,6 @@
 import type { Ball } from '@krik/shared';
 import type { Llm } from './llm.js';
+import { ungroundedNumbers } from './facts.js';
 
 const surname = (n: string) => n.split(' ').slice(-1)[0];
 
@@ -254,5 +255,5 @@ function describe(b: Ball): string {
 /** Commentary may only mention numbers present in the ball facts. */
 function numbersOk(line: string, facts: string): boolean {
   const allowed = new Set([...facts.matchAll(/\d+(?:\.\d+)?/g)].map((m) => String(Number(m[0]))));
-  return [...line.matchAll(/\d+(?:\.\d+)?/g)].every((m) => allowed.has(String(Number(m[0]))));
+  return ungroundedNumbers(line, allowed).length === 0;
 }

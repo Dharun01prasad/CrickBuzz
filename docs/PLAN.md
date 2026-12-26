@@ -249,9 +249,10 @@ Each version ends with: tests green → commit → push → (from v0.4) deploy. 
 | **v0.1 Core engine** | Monorepo, Postgres schema + migrations, auth/JWT/roles, simulator (always-live `demo`, looping), balls API, WS hub with replay-then-live, scoreboard reducer, predictions (lock/unique/score) + leaderboard, chat (rate limit + blocklist moderation), deterministic Ask, admin simulate, unit + API tests | ✅ |
 | **v0.2 Product UI** | The mobile-first match centre: sticky scoreboard, ball feed, predict card, leaderboard, chat, Ask, full scorecard, auth sheet, loading/empty/error states, a11y, reconnect handling. Original visual identity (no default component kit look) | ✅ |
 | **v0.3 AI layer** | LLM client (Groq → Gemini → template fallback), async per-ball commentary, LLM moderation, grounded Ask with number post-check, innings summary with 3 highlights (G2) | ✅ verified with real keys; quota-aware routing added |
-| **v0.4 Scale + deploy** | Redis pub/sub + leader lock, 2 hub instances behind Caddy (G1), Docker images, AWS deploy (HTTPS), 50→500-client load test + reconnect test on the live URL, contract test suite against `BASE_URL` | 🟡 local 2-instance verified; AWS deploy pending credentials |
-| **v0.5 Bonus** | PWA + offline scorecard, wicket Web Push, voice Ask (speech in + spoken answer) | ✅ built (PWA, push, voice); verify on live HTTPS |
-| **v1.0 Ship** | README (setup, architecture, decisions, walkthrough answers, test evidence), final polish, submission | ⏳ |
+| **v0.4 Scale + deploy** | Redis pub/sub + leader lock, 2 hub instances behind Caddy (G1), Docker images, AWS deploy (HTTPS), 50→500-client load test + reconnect test on the live URL, contract test suite against `BASE_URL` | 🟡 2-instance stack verified locally (512 MB limits, 150 clients PASS, contract 13/13, failover); one-command Lightsail deploy ready; waiting on `lightsail:*` permission |
+| **v0.5 Bonus** | PWA + offline scorecard, wicket Web Push, voice Ask (speech in + spoken answer) | ✅ built; offline verified in a real browser (`scripts/offline-check.mjs`); install button; push and voice to verify on live HTTPS |
+| **v0.6 Beyond the brief** | AI budget (per-task model chains, quota from headers, viewer-gated commentary), win predictor and projection, run-race worm, `/status` page, judging guide, axe audit at 0 violations, CSP and login throttle, bounded replay window, CI | ✅ |
+| **v1.0 Ship** | README (setup, architecture, decisions, walkthrough answers, test evidence), final polish, submission | 🟡 docs done; live URL pending deploy |
 
 ## 16. Hosting decision
 
@@ -262,9 +263,9 @@ Nothing in the brief requires Vercel, and Vercel serverless **can't** hold WebSo
 | # | Risk / question | Plan |
 |---|---|---|
 | 1 | Host or proxy drops WS → 20 pts lost | Always-on box we control, 25 s heartbeat, load test on the live URL |
-| 2 | LLM free-tier limits / no key | One call per ball, templates as fallback so everything works without a key; two providers |
+| 2 | LLM free-tier limits / no key | Groq free tier is ~100 requests/day per model: per-task chains, reserves, viewer-gated commentary, cached moderation, deterministic Ask intents; templates as fallback everywhere |
 | 3 | Unknown test-harness semantics | Follow the spec literally; expose `predictionOpenFor`; write every interpretation in the README |
 | 4 | WS auth | Watching is public; writes go through REST with Bearer |
 | 5 | Ask auth | Required (cost/abuse) |
 | 6 | Demo length | 10 overs a side, 2.5 s per ball (env configurable) |
-| 7 | Needed from owner | Groq and/or Gemini API key; AWS credentials (or `aws login`) when v0.4 is ready |
+| 7 | Needed from owner | ✅ Groq and Gemini keys, ✅ AWS CLI access. Still needed: `lightsail:*` on the IAM user (EC2 is denied by the organisation's SCP) |

@@ -187,5 +187,44 @@ export function ungroundedNumbers(text: string, allowed: Set<string>): string[] 
     const n = normNum(m[0]);
     if (!allowed.has(n)) bad.push(m[0]);
   }
+  // Numbers written as words ("seventy-five for no loss") are checked too.
+  for (const n of spelledNumbers(text)) if (!allowed.has(String(n))) bad.push(String(n));
   return bad;
+}
+
+const UNITS: Record<string, number> = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+};
+const TENS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+
+/** Numbers spelled out in English words: "seventy-five" -> 75, "one hundred and two" -> 102. */
+export function spelledNumbers(text: string): number[] {
+  const w = text.toLowerCase().replace(/-/g, ' ').split(/[^a-z]+/).filter(Boolean);
+  const below100 = (k: number): [number, number] | null => {
+    if (TENS[w[k]] !== undefined) {
+      const u = UNITS[w[k + 1]];
+      return u !== undefined && u > 0 && u < 10 ? [TENS[w[k]] + u, k + 2] : [TENS[w[k]], k + 1];
+    }
+    return UNITS[w[k]] !== undefined ? [UNITS[w[k]], k + 1] : null;
+  };
+  const out: number[] = [];
+  for (let i = 0; i < w.length; ) {
+    const r = below100(i);
+    if (!r) {
+      if (w[i] === 'hundred') out.push(100);
+      i++;
+      continue;
+    }
+    let [val, j] = r;
+    if (w[j] === 'hundred') {
+      val *= 100;
+      j++;
+      const rest = below100(w[j] === 'and' ? j + 1 : j);
+      if (rest) [val, j] = [val + rest[0], rest[1]];
+    }
+    out.push(val);
+    i = j;
+  }
+  return out;
 }

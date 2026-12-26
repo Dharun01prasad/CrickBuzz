@@ -238,7 +238,7 @@ The client remembers the last `seq` it applied, also saved in localStorage, and 
 - The common questions never reach the LLM: they're answered from the reducer.
 - The LLM only ever sees a facts JSON built from stored balls, never the open web or its own memory. The players are fictional, so outside knowledge can't help it anyway.
 - It must say "not answerable" when the facts don't cover a question, and out-of-scope questions are refused up front.
-- Every number in an LLM answer, a commentary line or a summary is checked against the facts. A single unknown number replaces the answer with a refusal or a template.
+- Every number in an LLM answer, a commentary line or a summary is checked against the facts, including numbers written as words ("seventy-five"). A single unknown number replaces the answer with a refusal or a template.
 - The UI labels where each answer came from.
 
 **What breaks first at 100,000 fans?** In order:

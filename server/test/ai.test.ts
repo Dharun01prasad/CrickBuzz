@@ -132,3 +132,17 @@ describe('moderation blocklist', () => {
     }
   });
 });
+
+describe('number grounding covers spelled-out numbers', () => {
+  it('parses number words', async () => {
+    const { spelledNumbers } = await import('../src/ai/facts.js');
+    expect(spelledNumbers('moves to seventy-five for no loss')).toEqual([75]);
+    expect(spelledNumbers('one hundred and two needed, twenty one off nine')).toEqual([102, 21, 9]);
+    expect(spelledNumbers('a hundred for the openers')).toEqual([100]);
+  });
+  it('rejects an invented number written in words', async () => {
+    const { ungroundedNumbers } = await import('../src/ai/facts.js');
+    expect(ungroundedNumbers('seventy-five for no loss', new Set(['74', '0']))).toEqual(['75']);
+    expect(ungroundedNumbers('seventy-five for no loss', new Set(['75']))).toEqual([]);
+  });
+});
