@@ -12,7 +12,10 @@ interface QA {
   asOfSeq?: number;
 }
 
-const SUGGESTIONS = ['Who is the top scorer?', 'Best bowler so far?', "What's the required rate?", 'Who will win?', 'How many sixes?', "Kohli's career average?"];
+/** Devanagari text gets lang="hi" so screen readers and speech pick a Hindi voice. */
+const langOf = (text = '') => (/[\u0900-\u097F]/.test(text) ? 'hi' : undefined);
+
+const SUGGESTIONS = ['Who is the top scorer?', 'Best bowler so far?', "What's the required rate?", 'Who will win?', 'How many sixes?', "Kohli's career average?", 'सबसे ज़्यादा रन किसने बनाए?'];
 
 // Minimal typing for the Web Speech API (not in lib.dom yet).
 interface SpeechRec {
@@ -70,7 +73,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
       if (speak && canSpeak) {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(r.answer);
-        u.lang = 'en-IN';
+        u.lang = langOf(r.answer) ? 'hi-IN' : 'en-IN';
         u.rate = 1.05;
         window.speechSynthesis.speak(u);
       }
@@ -147,7 +150,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
             <p className="text-sm text-dim">Ask about this match: scores, players, partnerships, the chase. Answers come from the live data, and the AI won't make up a number.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-line-strong px-3 py-1.5 text-[13px] text-chalk hover:border-lime/60 hover:bg-turf-2">
+                <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-line-strong px-3 py-1.5 text-[13px] text-chalk hover:border-lime/60 hover:bg-turf-2" lang={langOf(s)}>
                   {s}
                 </button>
               ))}
@@ -158,10 +161,10 @@ export function AskPanel({ matchId }: { matchId: string }) {
           const src = t.source ? SOURCE[t.source] : null;
           return (
             <div key={t.id} className="space-y-2">
-              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-turf-3 px-3.5 py-2 text-[15px]">{t.q}</p>
+              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-turf-3 px-3.5 py-2 text-[15px]" lang={langOf(t.q)}>{t.q}</p>
               {t.a ? (
                 <div className="max-w-[92%]">
-                  <p className="text-[15px] leading-relaxed">{t.a}</p>
+                  <p className="text-[15px] leading-relaxed" lang={langOf(t.a)}>{t.a}</p>
                   {src && (
                     <p className={`mt-1 flex items-center gap-1.5 text-[11px] ${src.cls}`}>
                       <src.icon className="h-3 w-3" aria-hidden="true" />
