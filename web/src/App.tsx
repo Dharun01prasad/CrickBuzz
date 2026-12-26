@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { MatchScore } from '@krik/shared';
 import { MessageCircle, Radio, Sparkles, Table2, Target } from 'lucide-react';
 import { AdminPanel } from './components/AdminPanel';
@@ -7,6 +7,7 @@ import { AskPanel } from './components/AskPanel';
 import { AuthSheet } from './components/AuthSheet';
 import { ChatPanel } from './components/ChatPanel';
 import { Feed } from './components/Feed';
+import { ListenButton } from './components/ListenButton';
 import { Leaderboard, PredictPanel } from './components/PredictPanel';
 import { ScoreHero } from './components/ScoreHero';
 import { Scorecard, SummaryCard } from './components/Scorecard';
@@ -141,6 +142,7 @@ export default function App() {
                   { id: 'feed', label: 'Commentary' },
                   { id: 'card', label: 'Scorecard' },
                 ]}
+                extra={ltab === 'feed' ? <ListenButton balls={s.balls} score={score} /> : undefined}
               />
               {ltab === 'feed' ? (
                 <Feed balls={s.balls} score={score} loading={s.loading} />
@@ -184,7 +186,10 @@ export default function App() {
                 {hero}
                 {latestSummary && <SummaryCard s={latestSummary} score={score} />}
                 <div className="card overflow-hidden">
-                  <h2 className="label border-b border-line px-4 py-3 !text-chalk">Commentary</h2>
+                  <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+                    <h2 className="label !text-chalk">Commentary</h2>
+                    <ListenButton balls={s.balls} score={score} />
+                  </div>
                   <Feed balls={s.balls} score={score} loading={s.loading} />
                 </div>
               </>
@@ -239,9 +244,9 @@ export default function App() {
   );
 }
 
-function Tabs({ value, onChange, items, pill }: { value: string; onChange: (v: string) => void; items: Array<{ id: string; label: string }>; pill?: boolean }) {
-  return (
-    <div role="tablist" className={pill ? 'grid grid-cols-3 gap-1' : 'flex border-b border-line px-2'}>
+function Tabs({ value, onChange, items, pill, extra }: { value: string; onChange: (v: string) => void; items: Array<{ id: string; label: string }>; pill?: boolean; extra?: ReactNode }) {
+  const list = (
+    <div role="tablist" className={pill ? 'grid grid-cols-3 gap-1' : 'flex'}>
       {items.map((it) => (
         <button
           key={it.id}
@@ -259,6 +264,13 @@ function Tabs({ value, onChange, items, pill }: { value: string; onChange: (v: s
           {!pill && value === it.id && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-lime" aria-hidden="true" />}
         </button>
       ))}
+    </div>
+  );
+  if (pill) return list;
+  return (
+    <div className="flex items-center justify-between gap-2 border-b border-line px-2 pr-4">
+      {list}
+      {extra}
     </div>
   );
 }

@@ -192,6 +192,8 @@ Fan-out is cheap: each message is `JSON.stringify`'d once and the same string is
 
 One call per ball at most, on the leader, never one per fan.
 
+**Listen** (the headphones toggle beside Commentary) reads each new line aloud with the browser's speech synthesis, like radio. It makes no AI calls and nothing leaves the device. Wickets, boundaries and milestones interrupt; routine balls are skipped while a line is still being read, so it never falls behind the game.
+
 **Ask the match (M6b)** has three layers, and a number is never invented:
 
 1. **Deterministic intents:** top scorer, best bowler, score, run rate, target and required rate, who's batting, partnership, sixes and fours, extras, fall of wickets, toss, venue, result, and any named player. These are answered straight from the reducer. No LLM is involved, so the answer is correct by construction.
