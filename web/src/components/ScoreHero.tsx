@@ -218,12 +218,12 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
               </span>
               <span className="num text-dim">
                 {oversString(bowler.legalBalls)}-{bowler.maidens}-{bowler.runs}-<span className="text-chalk">{bowler.wickets}</span>
-                <span className="ml-2 text-faint">econ {runRate(bowler.runs, bowler.legalBalls).toFixed(1)}</span>
+                <span className="ml-2 text-dim">econ {runRate(bowler.runs, bowler.legalBalls).toFixed(1)}</span>
               </span>
             </div>
           )}
           {inn.partnership.balls > 0 && (
-            <p className="mt-1.5 text-xs text-faint">
+            <p className="mt-1.5 text-xs text-dim">
               Partnership <span className="num text-dim">{inn.partnership.runs}</span> off <span className="num text-dim">{inn.partnership.balls}</span>
             </p>
           )}
