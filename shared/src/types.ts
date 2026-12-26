@@ -119,7 +119,7 @@ export interface InningsSummary {
 /** Messages pushed over the WebSocket. */
 export type ServerMessage =
   | ({ type: 'ball' } & Ball)
-  | { type: 'hello'; matchId: string; lastSeq: number; replayFrom: number | null; truncated?: boolean; serverTime: number }
+  | { type: 'hello'; matchId: string; lastSeq: number; replayFrom: number | null; truncated?: boolean; viewers?: number; serverTime: number }
   | { type: 'replay_done'; matchId: string; lastSeq: number }
   | { type: 'commentary'; matchId: string; seq: number; text: string; ai?: boolean }
   | { type: 'cycle'; matchId: string; meta: CycleMeta }

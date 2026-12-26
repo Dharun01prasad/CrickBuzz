@@ -165,7 +165,7 @@ export class LiveStore {
         score,
         balls: recent.balls,
         lastSeq: m.match.lastSeq,
-        viewers: m.match.viewers,
+        viewers: Math.max(m.match.viewers ?? 0, this.state.viewers), // the socket hello may have landed first
         chat: chat.messages,
         leaderboard: board.leaderboard,
         sim: m.match.sim,
@@ -239,6 +239,7 @@ export class LiveStore {
   private handle(msg: ServerMessage) {
     switch (msg.type) {
       case 'hello':
+        if (msg.viewers) this.set({ viewers: msg.viewers });
         if (msg.truncated) {
           // Away longer than the server's replay window: rebuild the current match from REST instead.
           const old = this.ws;

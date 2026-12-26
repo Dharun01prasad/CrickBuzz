@@ -78,6 +78,7 @@ export async function buildApp(config: Config): Promise<App> {
     ballsSince: (id, since, limit) => store.ballsSince(id, since, limit),
     matchExists: (id) => matches.has(id),
     lastSeq: (id) => matches.get(id)?.lastSeq ?? 0,
+    viewers: (id) => viewers.get(id) ?? 0,
     replayWindow: config.REPLAY_WINDOW,
     log: app.log,
   });

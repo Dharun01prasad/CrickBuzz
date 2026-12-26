@@ -24,6 +24,8 @@ export interface HubDeps {
   ballsSince(matchId: string, since: number, limit: number): Promise<Ball[]>;
   matchExists(matchId: string): boolean;
   lastSeq(matchId: string): number;
+  /** Fans watching across all instances, as last counted (for the hello message). */
+  viewers?(matchId: string): number;
   log: { info: (...a: unknown[]) => void; warn: (...a: unknown[]) => void };
 }
 
@@ -104,7 +106,15 @@ export class Hub {
 
     this.send(
       client,
-      JSON.stringify({ type: 'hello', matchId, lastSeq: this.deps.lastSeq(matchId), replayFrom: since, truncated: requested !== null && since !== requested, serverTime: Date.now() } satisfies ServerMessage),
+      JSON.stringify({
+        type: 'hello',
+        matchId,
+        lastSeq: this.deps.lastSeq(matchId),
+        replayFrom: since,
+        truncated: requested !== null && since !== requested,
+        viewers: Math.max(this.deps.viewers?.(matchId) ?? 0, this.count(matchId)),
+        serverTime: Date.now(),
+      } satisfies ServerMessage),
     );
 
     if (since === null) return;
