@@ -271,10 +271,15 @@ npm run typecheck                          # shared, server, web
 npm run contract -- https://<live-url>     # 13 contract checks against any deployment
 npm run loadtest -- https://<live-url> 50 30   # N clients, latency, completeness, reconnect replay
 npm run a11y -- <url>                      # axe-core audit of 8 views at mobile + desktop sizes (0 violations)
+npm run offline-check -- <url>             # PWA: load, go offline, reload, assert the cached scorecard renders
 node scripts/shots.mjs <url> <outDir>      # mobile + desktop screenshots
 ```
 
-GitHub Actions runs typecheck, all tests (against a Postgres service), the build and the Docker image on every push.
+GitHub Actions runs on every push:
+
+- typecheck and all tests, against a Postgres service;
+- an **end-to-end job** that boots the production build on a fresh database and runs the contract checks, a 50-client realtime test, the axe audit and the offline PWA check;
+- the Docker image build.
 
 Integration tests run against a real Postgres. They include 50 concurrent WebSocket clients, replay during live bowling, concurrent double predictions, the 6th chat message getting 429, and abusive messages getting 422.
 

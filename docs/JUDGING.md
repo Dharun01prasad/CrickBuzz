@@ -42,4 +42,4 @@ curl -X POST $URL/api/matches/demo/simulate -H "authorization: Bearer $ADMIN" -H
 - **Listen**: radio-style spoken commentary in the browser, with no AI calls.
 - **Run-race worm** and **Manhattan** charts in the scorecard.
 - **Security**: CSP and security headers, a per-account login throttle, HSTS, and admin that can't be self-assigned.
-- **CI**: typecheck, 76 tests against real Postgres, the build and the Docker image on every push.
+- **CI**: typecheck, 76 tests against real Postgres, then an end-to-end job on the production build (13 contract checks, a 50-client realtime test, an axe audit and the offline PWA check), and the Docker image. All of it runs on every push.
