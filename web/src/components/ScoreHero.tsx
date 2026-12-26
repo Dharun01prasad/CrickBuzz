@@ -145,7 +145,7 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
           <div className="mt-4">
             <div className="label mb-2 flex items-center justify-between">
               <span>{thisOver ? `Over ${thisOver.over + 1}` : 'This over'}</span>
-              <span className="num normal-case tracking-normal text-faint">{thisOver ? `${thisOver.runs} run${thisOver.runs === 1 ? '' : 's'}` : ''}</span>
+              <span className="num normal-case tracking-normal text-dim">{thisOver ? `${thisOver.runs} run${thisOver.runs === 1 ? '' : 's'}` : ''}</span>
             </div>
             <div className="flex flex-wrap gap-1.5" role="img" aria-label={`This over: ${overBalls.join(', ') || 'no balls yet'}`}>
               {overBalls.map((c, i) => (
