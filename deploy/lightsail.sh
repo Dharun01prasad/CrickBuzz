@@ -14,7 +14,7 @@ REGION="${REGION:-ap-south-1}"
 NAME="${NAME:-krikbuzz-live}"
 IP_NAME="${NAME}-ip"
 KEY_NAME="${NAME}-key"
-BUNDLE="${BUNDLE:-}"          # default: cheapest bundle with a public IPv4 and >= 512 MB
+BUNDLE="${BUNDLE:-}"          # default: cheapest bundle with a public IPv4 and >= 2 GB ($12/month)
 BLUEPRINT="${BLUEPRINT:-ubuntu_24_04}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -53,7 +53,7 @@ provision() {
   if ! $AWS lightsail get-instance --instance-name "$NAME" >/dev/null 2>&1; then
     if [ -z "$BUNDLE" ]; then
       BUNDLE=$($AWS lightsail get-bundles --query \
-        "sort_by(bundles[?isActive && ramSizeInGb>=\`0.5\` && contains(supportedPlatforms,'LINUX_UNIX') && !contains(bundleId,'ipv6')], &price)[0].bundleId")
+        "sort_by(bundles[?isActive && ramSizeInGb>=\`2\` && contains(supportedPlatforms,'LINUX_UNIX') && !contains(bundleId,'ipv6')], &price)[0].bundleId")
     fi
     log "creating instance $NAME ($BUNDLE, $BLUEPRINT) in $REGION"
     $AWS lightsail create-instances --instance-names "$NAME" \
@@ -140,5 +140,13 @@ case "${1:-all}" in
   cleanup) ssh_ "cd ~/krik && sudo docker compose -p krik -f docker-compose.prod.yml exec -T postgres psql -U krik -d krik -c \"DELETE FROM users WHERE email ~ '^ct2?-.*@example\\.com\$' OR email ~ '^shot[0-9]+@test\\.dev\$' OR email ~ '^lt-.*@example\\.com\$';\"" ;;
   logs) ssh_ 'cd ~/krik && sudo docker compose -p krik -f docker-compose.prod.yml logs --tail=100 -f api1 api2 caddy' ;;
   ip) ip ;;
-  *) echo "usage: $0 [all|provision|deploy|ssh|logs|ip|cleanup]" >&2; exit 2 ;;
+  destroy)
+    # Stops all charges: deletes the instance, then releases the static IP
+    # (a static IP left unattached is billed by the hour).
+    log "deleting instance $NAME and static IP $IP_NAME in $REGION"
+    $AWS lightsail delete-instance --instance-name "$NAME" --force-delete-add-ons >/dev/null || true
+    $AWS lightsail release-static-ip --static-ip-name "$IP_NAME" >/dev/null || true
+    $AWS lightsail delete-key-pair --key-pair-name "$KEY_NAME" >/dev/null 2>&1 || true
+    log "done; nothing left that bills" ;;
+  *) echo "usage: $0 [all|provision|deploy|ssh|logs|ip|cleanup|destroy]" >&2; exit 2 ;;
 esac

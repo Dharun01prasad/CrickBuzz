@@ -51,7 +51,7 @@ Without an LLM key, everything still works: commentary, summaries and Ask fall b
 **Production (2 instances + Redis + HTTPS):**
 
 ```bash
-deploy/lightsail.sh          # AWS Lightsail $5 box: instance, static IP, firewall, secrets, image, HTTPS
+deploy/lightsail.sh          # AWS Lightsail box ($12, 2 GB): instance, static IP, firewall, secrets, image, HTTPS
 # or on any Docker host:
 cd deploy && cp .env.example .env   # set DOMAIN, POSTGRES_PASSWORD, JWT_SECRET, ADMIN_*, LLM keys
 docker compose -f docker-compose.prod.yml up -d --build
