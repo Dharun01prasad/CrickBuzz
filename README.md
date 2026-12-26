@@ -155,7 +155,7 @@ Any ball is either in the query result (inserted before step 3) or in the queue 
 
 Fan-out is cheap: each message is `JSON.stringify`'d once and the same string is written to every socket. Slow consumers (over 4 MB buffered) are dropped and resume via `since`. Heartbeat pings run every 25 s.
 
-**Measured:** 100 clients through Caddy across 2 instances had 0 missed deliveries, p95 latency **102 ms**, and 50/50 clients replayed in order after a forced disconnect (`npm run loadtest`).
+**Measured:** 100 clients through Caddy across 2 instances had 0 missed deliveries, p95 latency **102 ms**, and 50/50 clients replayed in order after a forced disconnect (`npm run loadtest`). A soak of 8 back-to-back rounds (100 clients × 60 s each) on the 512 MB-limited stack passed every round, with p95 between 54 and 99 ms and API memory flat at about 50 MB per instance.
 
 ### Predictions
 
