@@ -10,7 +10,7 @@
 # generated on first run; LLM keys are copied from the project root .env.
 set -euo pipefail
 
-REGION="${REGION:-us-east-1}"   # the account's organisation policy allows Lightsail only here
+REGION="${REGION:-ap-south-1}"   # Mumbai, close to Indian users
 NAME="${NAME:-krikbuzz-live}"
 IP_NAME="${NAME}-ip"
 KEY_NAME="${NAME}-key"
