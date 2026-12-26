@@ -135,6 +135,7 @@ describe('templates', () => {
     expect(withMilestones('Desai lifts it over long-on for six!', [note])).toBe(`Desai lifts it over long-on for six! ${note}`);
     expect(withMilestones('Six, and that brings up 50 for Desai!', [note])).toBe('Six, and that brings up 50 for Desai!');
     expect(withMilestones('Dot ball.', [])).toBe('Dot ball.');
+    expect(withMilestones('Over the ropes, and that is fifty for Desai!', [note])).toBe('Over the ropes, and that is fifty for Desai!');
   });
   it('innings summary has three highlights', () => {
     const sum = templateSummary(s, 1);

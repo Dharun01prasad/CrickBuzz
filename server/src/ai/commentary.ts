@@ -1,6 +1,6 @@
 import type { Ball } from '@krik/shared';
 import type { Llm } from './llm.js';
-import { ungroundedNumbers } from './facts.js';
+import { spelledNumbers, ungroundedNumbers } from './facts.js';
 
 const surname = (n: string) => n.split(' ').slice(-1)[0];
 
@@ -261,9 +261,10 @@ function describe(b: Ball, notes: string[] = []): string {
 
 /** The LLM was asked to mention any milestone; if its line skipped one (its number is missing), append the note. */
 export function withMilestones(line: string, notes: string[]): string {
+  const said = new Set([...(line.match(/\d+/g) ?? []).map(Number), ...spelledNumbers(line)]);
   const missing = notes.filter((n) => {
     const mark = n.match(/\d+/)?.[0];
-    return mark ? !new RegExp(`\\b${mark}\\b`).test(line) : !line.includes(n);
+    return mark ? !said.has(Number(mark)) : !line.includes(n);
   });
   return missing.length ? `${line} ${missing.join(' ')}` : line;
 }
