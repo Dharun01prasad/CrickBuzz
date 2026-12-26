@@ -40,4 +40,4 @@ curl -X POST $URL/api/matches/demo/simulate -H "authorization: Bearer $ADMIN" -H
 - **AI budget**: free-tier quotas (~100 requests a day per model) are planned per task, with reserves and quota read from response headers. Commentary spends only while someone is watching. The live numbers are on `/status`.
 - **Run-race worm** and **Manhattan** charts in the scorecard.
 - **Security**: CSP and security headers, a per-account login throttle, HSTS, and admin that can't be self-assigned.
-- **CI**: typecheck, 70 tests against real Postgres, the build and the Docker image on every push.
+- **CI**: typecheck, 72 tests against real Postgres, the build and the Docker image on every push.
