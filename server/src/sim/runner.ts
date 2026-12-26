@@ -20,6 +20,8 @@ export interface RunnerOptions {
   intervalMs: number;
   formatOvers: number;
   rng: Rng;
+  /** Longest an admin pause lasts before auto-resume (0 = until resumed). */
+  maxPauseMs?: number;
   log: { info: (...a: unknown[]) => void; error: (...a: unknown[]) => void };
 }
 
@@ -29,6 +31,7 @@ export interface RunnerOptions {
  */
 export class SimRunner {
   private timer: NodeJS.Timeout | null = null;
+  private resumeTimer: NodeJS.Timeout | null = null;
   private chain: Promise<unknown> = Promise.resolve();
   private listeners: BallListener[] = [];
   private cycleEndListeners: Array<(cycle: number) => Promise<void> | void> = [];
@@ -68,7 +71,26 @@ export class SimRunner {
   stop() {
     this.running = false;
     if (this.timer) clearTimeout(this.timer);
+    if (this.resumeTimer) clearTimeout(this.resumeTimer);
     this.timer = null;
+    this.resumeTimer = null;
+  }
+
+  /**
+   * Admin pause. The demo match must stay live (a ball at least every 3 s), so a pause only lasts
+   * `maxPauseMs` before the match resumes by itself; 0 means pause until resumed (used by tests).
+   */
+  pause(): number | null {
+    this.stop();
+    const max = this.opts.maxPauseMs ?? 0;
+    let resumesAt: number | null = null;
+    if (max > 0) {
+      resumesAt = Date.now() + max;
+      this.resumeTimer = setTimeout(() => this.start(), max);
+      this.resumeTimer.unref?.();
+    }
+    void this.announce();
+    return resumesAt;
   }
 
   setSpeed(ms: number) {

@@ -17,7 +17,7 @@
     "build": "npm run build -w web && npm run build -w server",
     "start": "npm start -w server",
     "test": "npm test -w shared && npm test -w server",
-    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w web",
     "db:up": "docker compose up -d postgres redis",
     "loadtest": "node scripts/loadtest.mjs",
     "contract": "node scripts/contract.mjs"

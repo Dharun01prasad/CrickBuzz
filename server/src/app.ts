@@ -195,7 +195,7 @@ export async function buildApp(config: Config): Promise<App> {
   const viewers = new Map<string, number>();
 
   function wireRunner(match: LiveMatch): SimRunner {
-    const runner = new SimRunner(match, store, bus, { intervalMs: config.BALL_INTERVAL_MS, formatOvers: config.FORMAT_OVERS, rng, log: app.log });
+    const runner = new SimRunner(match, store, bus, { intervalMs: config.BALL_INTERVAL_MS, formatOvers: config.FORMAT_OVERS, rng, log: app.log, maxPauseMs: config.SIM_AUTOSTART ? config.SIM_MAX_PAUSE_MS : 0 });
     const commentary = new CommentaryWorker(llm, async (out, ball) => {
       await store.setCommentary(ball.matchId, ball.seq, out.text, out.source === 'llm');
       await bus.publish(ball.matchId, { type: 'commentary', matchId: ball.matchId, seq: ball.seq, text: out.text, ai: out.source === 'llm' });

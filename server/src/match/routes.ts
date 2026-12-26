@@ -180,11 +180,10 @@ export async function matchRoutes(app: FastifyInstance, ctx: Ctx) {
 export async function runSim(
   runner: import('../sim/runner.js').SimRunner,
   body: { action: string; intervalMs?: number; ball?: Record<string, unknown> },
-): Promise<{ ball?: unknown }> {
+): Promise<{ ball?: unknown; resumesAt?: number | null }> {
   switch (body.action) {
     case 'pause':
-      runner.stop();
-      return {};
+      return { resumesAt: runner.pause() };
     case 'resume':
       runner.start();
       return {};

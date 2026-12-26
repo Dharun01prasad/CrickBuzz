@@ -29,6 +29,8 @@ const schema = z.object({
     .string()
     .optional()
     .transform((v) => v !== '0' && v !== 'false'),
+  /** An admin pause of an auto-running match lasts at most this long (keeps the demo always live). */
+  SIM_MAX_PAUSE_MS: z.coerce.number().int().min(0).default(60_000),
   GROQ_API_KEY: z.string().optional(),
   GROQ_MODEL: z.string().default('qwen/qwen3.8-27b'),
   GROQ_MODEL_SMART: z.string().default('openai/gpt-oss-120b'),
