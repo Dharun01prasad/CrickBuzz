@@ -5,6 +5,8 @@ import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { chatTime, initials } from '../lib/format';
 
+/** One-tap reactions: same endpoint, same rate limit and moderation as typed messages. */
+const QUICK = ['Shot! 🔥', 'Well bowled 👏', 'Howzat! 🙌', 'What a game 😮', 'Come on! 🏏'];
 const LIMIT = 5;
 const WINDOW = 10_000;
 
@@ -47,19 +49,22 @@ export function ChatPanel({ matchId, messages, compact = false }: { matchId: str
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const body = text.trim();
+    await send(text.trim(), true);
+  }
+
+  async function send(body: string, fromInput: boolean) {
     if (!body) return;
     if (!user) return requireAuth('Sign in to join the fan chat.');
     setSending(true);
     setSent((s) => [...s.filter((t) => Date.now() - t < WINDOW), Date.now()]);
     try {
       await api(`/api/matches/${matchId}/chat`, { body: { text: body } });
-      setText('');
+      if (fromInput) setText('');
     } catch (err) {
       const ae = err as ApiError;
       const kind = ae.status === 422 ? 'blocked' : ae.status === 429 ? 'slow' : 'error';
       setRejected((r) => [...r.slice(-4), { id: `${Date.now()}`, text: body, reason: ae.message, kind }]);
-      if (kind === 'blocked') setText('');
+      if (kind === 'blocked' && fromInput) setText('');
     } finally {
       setSending(false);
     }
@@ -129,6 +134,19 @@ export function ChatPanel({ matchId, messages, compact = false }: { matchId: str
       <form onSubmit={submit} className="border-t border-line p-3">
         {user ? (
           <>
+            <div className="mb-2 flex gap-1.5 overflow-x-auto scroll-thin" role="group" aria-label="Quick reactions">
+              {QUICK.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  className="shrink-0 rounded-full border border-line bg-turf-2 px-2.5 py-1 text-xs text-dim hover:border-line-strong hover:text-chalk disabled:opacity-40"
+                  disabled={sending || left <= 0}
+                  onClick={() => void send(q, false)}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
             <div className="flex gap-2">
               <label htmlFor="chat-input" className="sr-only">
                 Message
