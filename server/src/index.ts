@@ -1,5 +1,8 @@
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
+import { loadDotEnv } from './lib/dotenv.js';
+
+loadDotEnv();
 
 const config = loadConfig();
 const { start, stop, app } = await buildApp(config);

@@ -29,6 +29,14 @@ export interface Completion {
   ms: number;
 }
 
+/** Reasoning models answer faster (and stay terse) with thinking turned down or off. */
+export function modelParams(model: string): Record<string, unknown> {
+  if (model.startsWith('openai/gpt-oss')) return { reasoning_effort: 'low', include_reasoning: false };
+  if (model.startsWith('qwen/')) return { reasoning_effort: 'none' };
+  if (model.startsWith('gemini')) return { reasoning_effort: 'none' };
+  return {};
+}
+
 /**
  * One client for every LLM call. Providers are tried in order (Groq, then Gemini), each with a hard
  * timeout. Callers always have a non-LLM fallback, so a null result is normal, not an error.
@@ -82,7 +90,9 @@ export class Llm {
           body: JSON.stringify({
             model,
             temperature: o.temperature ?? 0.7,
-            max_tokens: o.maxTokens ?? 120,
+            // gpt-oss spends part of the budget thinking even at low effort.
+            max_tokens: (o.maxTokens ?? 120) + (model.startsWith('openai/gpt-oss') ? 512 : 0),
+            ...modelParams(model),
             ...(o.json ? { response_format: { type: 'json_object' } } : {}),
             messages: [
               { role: 'system', content: o.system },

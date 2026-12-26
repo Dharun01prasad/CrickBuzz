@@ -30,10 +30,10 @@ const schema = z.object({
     .optional()
     .transform((v) => v !== '0' && v !== 'false'),
   GROQ_API_KEY: z.string().optional(),
-  GROQ_MODEL: z.string().default('llama-3.1-8b-instant'),
-  GROQ_MODEL_SMART: z.string().default('llama-3.3-70b-versatile'),
+  GROQ_MODEL: z.string().default('qwen/qwen3.8-27b'),
+  GROQ_MODEL_SMART: z.string().default('openai/gpt-oss-120b'),
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
+  GEMINI_MODEL: z.string().default('gemini-flash-lite-latest'),
   LLM_DISABLED: bool,
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
@@ -47,6 +47,15 @@ const schema = z.object({
 export type Config = z.infer<typeof schema>;
 
 export function loadConfig(env: Record<string, string | undefined> = process.env, overrides: Partial<Config> = {}): Config {
-  const cfg = schema.parse(env);
+  // Accept a few common spellings of the key names (Groq_API, GEMINI_API, ...).
+  const pick = (...names: string[]) => {
+    for (const n of names) for (const [k, v] of Object.entries(env)) if (k.toUpperCase() === n && v) return v;
+    return undefined;
+  };
+  const cfg = schema.parse({
+    ...env,
+    GROQ_API_KEY: pick('GROQ_API_KEY', 'GROQ_API', 'GROQ_KEY'),
+    GEMINI_API_KEY: pick('GEMINI_API_KEY', 'GEMINI_API', 'GEMINI_KEY', 'GOOGLE_API_KEY'),
+  });
   return { ...cfg, ...overrides };
 }

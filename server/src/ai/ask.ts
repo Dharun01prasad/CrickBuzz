@@ -29,6 +29,8 @@ function currentInn(f: MatchFacts) {
   return f.innings[f.innings.length - 1];
 }
 
+const FORECAST = /\b(will|going to|predict|prediction|forecast|expect|projected|gonna|who wins|who will win)\b/i;
+
 const INTENTS: Intent[] = [
   {
     name: 'top_scorer',
@@ -189,6 +191,12 @@ export async function ask(score: MatchScore, question: string, llm: Llm): Promis
   const f = buildFacts(score);
 
   if (OUT_OF_SCOPE.some((r) => r.test(q))) return { answer: REFUSAL, source: 'refusal', intent: 'out_of_scope' };
+
+  // Forecasts are not data. Say so, and give the facts that do exist instead of guessing.
+  if (FORECAST.test(q) && !f.match.result) {
+    const now = f.innings.map((i) => `${i.battingTeam} ${i.score} (${i.overs} ov)`).join(', ');
+    return { answer: `I can't forecast what hasn't happened: the data only covers balls already bowled. Right now: ${now}.`, source: 'refusal', intent: 'forecast' };
+  }
 
   const player = findPlayer(f, q);
   if (player && !/\b(top|most|best|highest)\b/i.test(q)) return { answer: playerAnswer(player), source: 'data', intent: 'player' };

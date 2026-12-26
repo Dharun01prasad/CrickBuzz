@@ -100,7 +100,7 @@ for (const c of back) {
 console.log(`replay contiguous        ${replayOk}/${back.length} clients (missed balls first, then live, no gaps or dupes)`);
 console.log(`balls received after reconnect  ${replayed}`);
 
-const pass = missing === 0 && ordered && over1s === 0 && replayOk === back.length;
+const pass = seqs.length > 0 && back.length > 0 && missing === 0 && ordered && over1s === 0 && replayOk === back.length;
 console.log(`\nRESULT: ${pass ? 'PASS' : 'FAIL'}\n`);
 [...clients, ...back].forEach((c) => c.ws.terminate());
 process.exit(pass ? 0 : 1);
