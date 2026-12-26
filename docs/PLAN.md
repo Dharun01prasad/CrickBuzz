@@ -31,7 +31,7 @@ The scoring table decides what matters most:
 | DB | **Postgres** (Drizzle ORM or plain `pg` + SQL migrations) | Unique constraints do the hard work: ball seq, one prediction per over |
 | Pub/sub | **Redis** (optional locally, used in prod for G1) | Fan-out across 2 hub instances, plus rate-limit counters |
 | Web | **React + Vite + Tailwind**, mobile-first | The server serves the built `web/dist`, so one deployable |
-| LLM | **Groq** (Llama, fast, free tier) for commentary and moderation; **Gemini Flash** as fallback / for Ask | One OpenAI-compatible client, so switching provider is an env var |
+| LLM | **Groq** (`gpt-oss-120b`, `qwen3.8-27b`, `gpt-oss-20b`) and **Gemini Flash-Lite**, routed per task under a quota budget | One OpenAI-compatible client; free tiers are ~100 req/day/model, so spend is planned |
 | Tests | Vitest (unit), Fastify inject (API), a contract suite that runs against any `BASE_URL`, a Node WS load script | |
 | Hosting | **Railway** or **Fly.io** (always-on) + managed Postgres/Redis (Neon / Upstash also fine) | Must **not** sleep: the demo match has to be live whenever the graders hit it |
 
@@ -248,14 +248,14 @@ Each version ends with: tests green → commit → push → (from v0.4) deploy. 
 |---|---|---|
 | **v0.1 Core engine** | Monorepo, Postgres schema + migrations, auth/JWT/roles, simulator (always-live `demo`, looping), balls API, WS hub with replay-then-live, scoreboard reducer, predictions (lock/unique/score) + leaderboard, chat (rate limit + blocklist moderation), deterministic Ask, admin simulate, unit + API tests | ✅ |
 | **v0.2 Product UI** | The mobile-first match centre: sticky scoreboard, ball feed, predict card, leaderboard, chat, Ask, full scorecard, auth sheet, loading/empty/error states, a11y, reconnect handling. Original visual identity (no default component kit look) | ✅ |
-| **v0.3 AI layer** | LLM client (Groq → Gemini → template fallback), async per-ball commentary, LLM moderation, grounded Ask with number post-check, innings summary with 3 highlights (G2) | ✅ built, needs LLM key to verify live |
+| **v0.3 AI layer** | LLM client (Groq → Gemini → template fallback), async per-ball commentary, LLM moderation, grounded Ask with number post-check, innings summary with 3 highlights (G2) | ✅ verified with real keys; quota-aware routing added |
 | **v0.4 Scale + deploy** | Redis pub/sub + leader lock, 2 hub instances behind Caddy (G1), Docker images, AWS deploy (HTTPS), 50→500-client load test + reconnect test on the live URL, contract test suite against `BASE_URL` | 🟡 local 2-instance verified; AWS deploy pending credentials |
 | **v0.5 Bonus** | PWA + offline scorecard, wicket Web Push, voice Ask (speech in + spoken answer) | ✅ built (PWA, push, voice); verify on live HTTPS |
 | **v1.0 Ship** | README (setup, architecture, decisions, walkthrough answers, test evidence), final polish, submission | ⏳ |
 
 ## 16. Hosting decision
 
-Nothing in the brief requires Vercel, and Vercel serverless **can't** hold WebSocket connections anyway. Plan: **AWS Lightsail** (or EC2 t3.small) running docker compose: Caddy (automatic HTTPS) → 2 API/hub instances → Postgres + Redis on the same box. Cost about $10–12 a month, well inside the $10–15 budget. The URL comes from a free `sslip.io` hostname until a domain exists.
+Nothing in the brief requires Vercel, and Vercel serverless **can't** hold WebSocket connections anyway. Plan: **AWS Lightsail $5 plan** (512 MB, IPv4 included) running docker compose: Caddy (automatic HTTPS) → 2 API/hub instances → Postgres + Redis on the same box, tuned for 512 MB. EC2 is blocked by the account's organisation policy; Lightsail needs `lightsail:*` on the deploy user (see docs/DEPLOY.md). The URL comes from a free `sslip.io` hostname until a domain exists.
 
 ## 17. Risks and open questions
 
