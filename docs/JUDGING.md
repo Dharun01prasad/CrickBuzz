@@ -38,6 +38,8 @@ curl -X POST $URL/api/matches/demo/simulate -H "authorization: Bearer $ADMIN" -H
 
 - **Win predictor and projected total**: transparent formulas, labelled as estimates, never presented as AI.
 - **AI budget**: free-tier quotas (~100 requests a day per model) are planned per task, with reserves and quota read from response headers. Commentary spends only while someone is watching. The live numbers are on `/status`.
+- **Milestones**: fifties, 50 stands, 3-fors and team totals get a banner, a line in the commentary and a screen-reader announcement. To see one quickly, force a few sixes as admin.
+- **Listen**: radio-style spoken commentary in the browser, with no AI calls.
 - **Run-race worm** and **Manhattan** charts in the scorecard.
 - **Security**: CSP and security headers, a per-account login throttle, HSTS, and admin that can't be self-assigned.
 - **CI**: typecheck, 76 tests against real Postgres, the build and the Docker image on every push.
