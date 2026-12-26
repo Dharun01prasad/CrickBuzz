@@ -30,9 +30,9 @@ export function templateSummary(score: MatchScore, innings: number): SummaryOut 
   return { summary, highlights: highlights.slice(0, 3), source: 'template' };
 }
 
-export async function summariseInnings(score: MatchScore, innings: number, llm: Llm): Promise<SummaryOut> {
+export async function summariseInnings(score: MatchScore, innings: number, llm: Llm, allowLlm = true): Promise<SummaryOut> {
   const fallback = templateSummary(score, innings);
-  if (!llm.enabled) return fallback;
+  if (!allowLlm || !llm.available('summary')) return fallback;
   const facts = buildFacts(score);
   const focus = { match: facts.match, innings: facts.innings.find((i) => i.innings === innings), previous: facts.innings.filter((i) => i.innings < innings) };
   const r = await llm.json<{ summary?: string; highlights?: string[] }>({
@@ -40,8 +40,8 @@ export async function summariseInnings(score: MatchScore, innings: number, llm: 
     user: `Summarise innings ${innings}.\nFACTS:\n${JSON.stringify(focus)}`,
     temperature: 0.5,
     maxTokens: 300,
-    timeoutMs: 8000,
-    smart: true,
+    timeoutMs: 10000,
+    task: 'summary',
   });
   const v = r?.value;
   if (!v || typeof v.summary !== 'string' || !Array.isArray(v.highlights) || v.highlights.length < 3) return fallback;

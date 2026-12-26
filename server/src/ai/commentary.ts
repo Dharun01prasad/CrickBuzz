@@ -70,6 +70,39 @@ export interface CommentaryOut {
 }
 
 /**
+ * Decides which deliveries get an LLM line. Free-tier quotas are small, so the model is spent where a
+ * viewer will notice: only while someone is watching, wickets and boundaries first, and at most ~2 per
+ * minute on average (token bucket). Every other ball still gets an instant, varied template line.
+ */
+export class CommentaryBudget {
+  private tokens: number;
+  private last = Date.now();
+
+  constructor(
+    private viewers: () => number,
+    private capacity = 6,
+    private refillPerMin = 2,
+  ) {
+    this.tokens = capacity;
+  }
+
+  static notable(b: Ball): boolean {
+    return !!b.wicketKind || b.runsBat >= 4 || (b.extraType !== null && b.extraRuns >= 4) || b.ballInOver === 6;
+  }
+
+  take(b: Ball): boolean {
+    const now = Date.now();
+    this.tokens = Math.min(this.capacity, this.tokens + ((now - this.last) / 60_000) * this.refillPerMin);
+    this.last = now;
+    if (this.viewers() <= 0) return false;
+    const need = CommentaryBudget.notable(b) ? 1 : this.capacity - 1; // plain balls only when the bucket is nearly full
+    if (this.tokens < need) return false;
+    this.tokens -= 1;
+    return true;
+  }
+}
+
+/**
  * Generates commentary off the hot path. The ball is already broadcast before this runs.
  * If the LLM falls behind (queue > 2), older balls get template lines so commentary never lags the feed.
  */
@@ -80,7 +113,8 @@ export class CommentaryWorker {
   constructor(
     private llm: Llm,
     private publish: (out: CommentaryOut, ball: Ball) => Promise<void>,
-    private timeoutMs = 2500,
+    private budget: { take(b: Ball): boolean } = { take: () => true },
+    private timeoutMs = 8000,
   ) {}
 
   enqueue(ball: Ball) {
@@ -107,9 +141,9 @@ export class CommentaryWorker {
   }
 
   async generate(b: Ball): Promise<CommentaryOut> {
-    if (this.llm.enabled) {
+    if (this.llm.available('commentary') && this.budget.take(b)) {
       const facts = describe(b);
-      const c = await this.llm.complete({ system: SYSTEM, user: facts, maxTokens: 60, temperature: 0.9, timeoutMs: this.timeoutMs });
+      const c = await this.llm.complete({ task: 'commentary', system: SYSTEM, user: facts, maxTokens: 60, temperature: 0.9, timeoutMs: this.timeoutMs });
       const line = c?.text.split('\n')[0].replace(/^["']|["']$/g, '').trim();
       if (line && line.length > 8 && line.length < 220 && numbersOk(line, facts)) return { seq: b.seq, text: line, source: 'llm' };
     }

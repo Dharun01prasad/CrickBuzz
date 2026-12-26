@@ -109,7 +109,14 @@ const BallRow = memo(function BallRow({ b, fresh }: { b: Ball; fresh: boolean })
           <span className="text-chalk">{b.bowler}</span> to <span className="text-chalk">{b.batter}</span>
         </p>
         {b.commentary ? (
-          <p className={`mt-0.5 text-[15px] leading-snug ${big ? 'font-semibold' : ''}`}>{b.commentary}</p>
+          <p className={`mt-0.5 text-[15px] leading-snug ${big ? 'font-semibold' : ''}`}>
+            {b.commentary}
+            {b.commentaryAi && (
+              <span className="ml-1.5 inline-block translate-y-[-1px] rounded-sm border border-lime/30 px-1 align-middle font-mono text-[9px] font-semibold uppercase tracking-wider text-lime/80" title="Written live by the AI commentator">
+                AI
+              </span>
+            )}
+          </p>
         ) : (
           <div className="mt-1.5 h-3.5 w-3/4 skeleton" aria-label="Commentary loading" />
         )}

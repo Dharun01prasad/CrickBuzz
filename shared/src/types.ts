@@ -71,6 +71,8 @@ export interface Ball extends Delivery {
   totalRuns: number;
   score: ScoreSnapshot;
   commentary: string | null;
+  /** True when the line came from the LLM rather than the instant template. */
+  commentaryAi?: boolean;
   ts: number;
 }
 
@@ -117,7 +119,7 @@ export type ServerMessage =
   | ({ type: 'ball' } & Ball)
   | { type: 'hello'; matchId: string; lastSeq: number; replayFrom: number | null; serverTime: number }
   | { type: 'replay_done'; matchId: string; lastSeq: number }
-  | { type: 'commentary'; matchId: string; seq: number; text: string }
+  | { type: 'commentary'; matchId: string; seq: number; text: string; ai?: boolean }
   | { type: 'cycle'; matchId: string; meta: CycleMeta }
   | ({ type: 'chat' } & ChatMessage)
   | { type: 'over_scored'; matchId: string; cycle: number; innings: number; over: number; runs: number; bucket: Bucket }

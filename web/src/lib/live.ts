@@ -246,7 +246,7 @@ export class LiveStore {
         const i = this.state.balls.findIndex((b) => b.seq === msg.seq);
         if (i === -1) return;
         const balls = this.state.balls.slice();
-        balls[i] = { ...balls[i], commentary: msg.text };
+        balls[i] = { ...balls[i], commentary: msg.text, commentaryAi: !!msg.ai };
         this.set({ balls });
         return;
       }

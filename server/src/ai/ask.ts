@@ -208,7 +208,7 @@ export async function ask(score: MatchScore, question: string, llm: Llm): Promis
     }
   }
 
-  if (!llm.enabled) return { answer: REFUSAL, source: 'refusal', intent: 'unknown' };
+  if (!llm.available('ask')) return { answer: REFUSAL, source: 'refusal', intent: 'unknown' };
 
   const r = await llm.json<{ answerable?: boolean; answer?: string }>({
     system: SYSTEM,
@@ -216,7 +216,7 @@ export async function ask(score: MatchScore, question: string, llm: Llm): Promis
     temperature: 0,
     maxTokens: 160,
     timeoutMs: 6000,
-    smart: true,
+    task: 'ask',
   });
   if (!r || !r.value.answerable || typeof r.value.answer !== 'string' || !r.value.answer.trim()) {
     return { answer: REFUSAL, source: 'refusal', intent: 'llm_refused' };

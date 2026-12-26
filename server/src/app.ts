@@ -7,7 +7,7 @@ import compress from '@fastify/compress';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import { z } from 'zod';
-import { CommentaryWorker } from './ai/commentary.js';
+import { CommentaryBudget, CommentaryWorker } from './ai/commentary.js';
 import { Llm } from './ai/llm.js';
 import { Summaries } from './ai/summaries.js';
 import { summariseInnings } from './ai/summary.js';
@@ -137,7 +137,7 @@ export async function buildApp(config: Config): Promise<App> {
       bus: bus.kind,
       db: dbOk,
       sockets: hub.count(),
-      llm: { providers: llm.providerNames, ...llm.stats },
+      llm: { providers: llm.providerNames, ...llm.stats, budget: llm.budget() },
       matches: [...matches.values()].map((m) => ({ id: m.id, lastSeq: m.lastSeq, cycle: m.ready ? m.meta.cycle : null })),
       uptimeSec: Math.round(process.uptime()),
     };
@@ -191,13 +191,15 @@ export async function buildApp(config: Config): Promise<App> {
   // --- Leader duties: simulator + AI workers -------------------------------
   const rng = config.SIM_SEED ? seededRng(config.SIM_SEED) : Math.random;
   let presenceTimer: NodeJS.Timeout | null = null;
+  /** Viewers across all instances, refreshed by the presence timer; gates LLM spend. */
+  const viewers = new Map<string, number>();
 
   function wireRunner(match: LiveMatch): SimRunner {
     const runner = new SimRunner(match, store, bus, { intervalMs: config.BALL_INTERVAL_MS, formatOvers: config.FORMAT_OVERS, rng, log: app.log });
     const commentary = new CommentaryWorker(llm, async (out, ball) => {
-      await store.setCommentary(ball.matchId, ball.seq, out.text);
-      await bus.publish(ball.matchId, { type: 'commentary', matchId: ball.matchId, seq: ball.seq, text: out.text });
-    });
+      await store.setCommentary(ball.matchId, ball.seq, out.text, out.source === 'llm');
+      await bus.publish(ball.matchId, { type: 'commentary', matchId: ball.matchId, seq: ball.seq, text: out.text, ai: out.source === 'llm' });
+    }, new CommentaryBudget(() => viewers.get(match.id) ?? hub.count(match.id)));
     runner.onBall((e) => commentary.enqueue(e.ball));
     runner.onCycleEnd((cycle) => ctx.predictions.voidCycle(match.id, cycle));
     runner.onBall(async (e) => {
@@ -212,7 +214,7 @@ export async function buildApp(config: Config): Promise<App> {
     });
     runner.onBall(async (e) => {
       if (!e.inningsCompleted) return;
-      const s = await summariseInnings(e.after, e.inningsCompleted, llm);
+      const s = await summariseInnings(e.after, e.inningsCompleted, llm, (viewers.get(match.id) ?? hub.count(match.id)) > 0);
       const summary = { matchId: e.ball.matchId, cycle: e.ball.cycle, innings: e.inningsCompleted, summary: s.summary, highlights: s.highlights, ts: Date.now() };
       await ctx.summaries.save(summary, s.source);
       await bus.publish(e.ball.matchId, { type: 'innings_summary', ...summary });
@@ -236,8 +238,9 @@ export async function buildApp(config: Config): Promise<App> {
     }
     presenceTimer = setInterval(async () => {
       for (const m of matches.values()) {
-        const viewers = await bus.totalPresence(m.id).catch(() => hub.count(m.id));
-        await bus.publish(m.id, { type: 'presence', matchId: m.id, viewers }).catch(() => {});
+        const n = await bus.totalPresence(m.id).catch(() => hub.count(m.id));
+        viewers.set(m.id, n);
+        await bus.publish(m.id, { type: 'presence', matchId: m.id, viewers: n }).catch(() => {});
       }
     }, 5000);
     presenceTimer.unref();

@@ -21,11 +21,12 @@ interface BallRow {
   total_runs: number;
   score: ScoreSnapshot;
   commentary: string | null;
+  commentary_ai: boolean;
   created_at: Date;
 }
 
 const COLS =
-  'match_id, seq, cycle, innings, over, ball_in_over, legal, batter, non_striker, bowler, runs_bat, extra_type, extra_runs, wicket_kind, player_out, fielder, total_runs, score, commentary, created_at';
+  'match_id, seq, cycle, innings, over, ball_in_over, legal, batter, non_striker, bowler, runs_bat, extra_type, extra_runs, wicket_kind, player_out, fielder, total_runs, score, commentary, commentary_ai, created_at';
 
 export function rowToBall(r: BallRow): Ball {
   return {
@@ -48,6 +49,7 @@ export function rowToBall(r: BallRow): Ball {
     totalRuns: r.total_runs,
     score: r.score,
     commentary: r.commentary,
+    commentaryAi: r.commentary_ai,
     ts: r.created_at.getTime(),
   };
 }
@@ -130,7 +132,7 @@ export class MatchStore {
     return r.rows[0].m ?? 0;
   }
 
-  async setCommentary(matchId: string, seq: number, text: string): Promise<void> {
-    await this.db.query('UPDATE balls SET commentary = $3 WHERE match_id = $1 AND seq = $2', [matchId, seq, text]);
+  async setCommentary(matchId: string, seq: number, text: string, ai = false): Promise<void> {
+    await this.db.query('UPDATE balls SET commentary = $3, commentary_ai = $4 WHERE match_id = $1 AND seq = $2', [matchId, seq, text, ai]);
   }
 }
