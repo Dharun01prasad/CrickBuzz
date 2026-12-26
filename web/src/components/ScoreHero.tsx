@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { Eye } from 'lucide-react';
 import { currentInnings, oversString, projectedScore, runRate, snapshot, winProbability, type Ball, type MatchScore, type TeamInfo } from '@krik/shared';
 import { BallChip, EmptyChip } from './BallChip';
+import { ShareButton } from './ShareButton';
 import type { LiveStore } from '../lib/live';
 
 type Moment = { kind: 'four' | 'six' | 'out' | 'milestone'; key: number; label: string; color: string; note?: string } | null;
@@ -66,7 +68,7 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
           <span className={`num-xl block text-right ${moment.label.length > 7 ? 'text-4xl sm:text-5xl' : 'text-5xl sm:text-6xl'}`} style={{ color: flash }}>
             {moment.label}
           </span>
-          {moment.note && <span className="mt-1 block max-w-[15rem] text-right text-xs font-semibold text-chalk/90 sm:text-sm">{moment.note}</span>}
+          {moment.note && <span className="mt-1 hidden max-w-[15rem] sm:block text-right text-xs font-semibold text-chalk/90 sm:text-sm">{moment.note}</span>}
         </div>
       )}
 
@@ -85,7 +87,16 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
               Match {score.meta.cycle} · {score.meta.formatOvers} overs
             </span>
           </div>
-          <span className="label shrink-0 !tracking-[0.08em]">{viewers > 0 ? `${viewers.toLocaleString('en-IN')} watching` : ''}</span>
+          <span className="flex shrink-0 items-center gap-1">
+            {viewers > 0 && (
+              <span className="label flex items-center gap-1 !tracking-[0.08em]" title={`${viewers.toLocaleString('en-IN')} watching now`}>
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                {viewers.toLocaleString('en-IN')}
+                <span className="sr-only sm:not-sr-only">watching</span>
+              </span>
+            )}
+            <ShareButton score={score} />
+          </span>
         </div>
 
         <h2 id="score-heading" className="sr-only">
