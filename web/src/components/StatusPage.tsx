@@ -76,10 +76,10 @@ export function StatusPage() {
           <a href="/" className="btn btn-ghost !px-2" aria-label="Back to the match">
             <ArrowLeft size={18} aria-hidden="true" />
           </a>
-          <h1 className="text-[17px] font-extrabold tracking-tight" style={{ fontVariationSettings: "'wdth' 112" }}>
+          <h1 className="whitespace-nowrap text-[17px] font-extrabold tracking-tight" style={{ fontVariationSettings: "'wdth' 112" }}>
             System status
           </h1>
-          <span className="ml-auto label">{error ? <span className="text-out">{error}</span> : 'Polling every 1.2 s'}</span>
+          <span className="ml-auto label truncate text-right">{error ? <span className="text-out">{error}</span> : <><span className="hidden sm:inline">Polling </span>every 1.2 s</>}</span>
         </div>
       </header>
 
