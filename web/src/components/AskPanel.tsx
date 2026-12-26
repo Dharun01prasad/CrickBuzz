@@ -12,7 +12,7 @@ interface QA {
   asOfSeq?: number;
 }
 
-const SUGGESTIONS = ['Who is the top scorer?', 'Best bowler so far?', "What's the required rate?", 'How many sixes?', 'Who won the toss?', 'Last wicket?'];
+const SUGGESTIONS = ['Who is the top scorer?', 'Best bowler so far?', "What's the required rate?", 'Who will win?', 'How many sixes?', "Kohli's career average?"];
 
 // Minimal typing for the Web Speech API (not in lib.dom yet).
 interface SpeechRec {
