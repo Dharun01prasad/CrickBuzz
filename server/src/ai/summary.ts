@@ -21,7 +21,7 @@ export function templateSummary(score: MatchScore, innings: number): SummaryOut 
   const summary =
     innings === 1
       ? `${inn.battingTeam} finished on ${inn.score} in ${inn.overs} overs at ${inn.runRate} an over. ${inn.bowlingTeam} need ${inn.runs + 1} to win.`
-      : `${inn.battingTeam} made ${inn.score} in ${inn.overs} overs chasing ${f.match.target}. ${f.match.result ?? ''}`.trim();
+      : `${inn.battingTeam} made ${inn.score} in ${inn.overs} overs chasing ${f.match.target}.${f.match.result ? ` ${f.match.result.replace(/\.?$/, '.')}` : ''}`;
   const highlights: string[] = [];
   if (bat[0]) highlights.push(`${bat[0].name} top-scored with ${bat[0].runs} off ${bat[0].balls} balls.`);
   if (bowl[0]) highlights.push(`${bowl[0].name} led the attack with ${bowl[0].wickets}/${bowl[0].runs} in ${bowl[0].overs} overs.`);

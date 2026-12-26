@@ -206,7 +206,7 @@ export function SummaryCard({ s, score }: { s: InningsSummary; score: MatchScore
       <div className="flex items-center gap-2">
         {s.source === 'llm' ? <Sparkles className="h-3.5 w-3.5 text-lime" aria-hidden="true" /> : <Database className="h-3.5 w-3.5 text-dim" aria-hidden="true" />}
         <h3 className="label !text-chalk">
-          Innings {s.innings} summary{!sameMatch ? ` · match ${s.cycle}` : ''}
+          {!sameMatch && score && s.cycle === score.meta.cycle - 1 && s.innings === 2 ? `Last match · result` : `Innings ${s.innings} summary${!sameMatch ? ` · match ${s.cycle}` : ''}`}
         </h3>
         <span className="ml-auto text-[11px] text-faint" title={s.source === 'llm' ? 'Written by the AI from the match data; every number checked against it' : 'Built straight from the match data'}>
           {s.source === 'llm' ? 'AI · numbers checked' : 'From match data'}

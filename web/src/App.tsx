@@ -90,9 +90,13 @@ export default function App() {
 
   const score = s.score;
   const sim = s.sim;
-  // On the live view, only surface a summary while it is news: the innings break, early in the chase, or after the result.
+  // On the live view, only surface a summary while it is news: the innings break and early in the chase,
+  // then the result. The demo starts the next match straight away (a ball every few seconds, always),
+  // so the last match's closing summary stays up for the first 3 overs of the next one.
   const latestSummary = s.summaries.find((x) => {
-    if (!score || x.cycle !== score.meta.cycle) return false;
+    if (!score) return false;
+    if (x.cycle === score.meta.cycle - 1) return x.innings === 2 && score.current === 1 && score.innings[0].legalBalls < 18;
+    if (x.cycle !== score.meta.cycle) return false;
     if (score.status === 'complete') return true;
     return x.innings === 1 && score.current === 2 && score.innings[1].legalBalls < 18;
   });
