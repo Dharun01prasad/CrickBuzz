@@ -31,6 +31,48 @@ jobs:
           LLM_DISABLED: "true"
       - run: npm run build
 
+  e2e:
+    # Boots the production build against a fresh Postgres and runs the black-box checks
+    # we also run against the live URL: API contract, 50-client realtime test, axe audit, offline PWA.
+    runs-on: ubuntu-latest
+    needs: test
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: krik
+          POSTGRES_PASSWORD: krik
+          POSTGRES_DB: krik
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U krik" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      LLM_DISABLED: "true"
+      ADMIN_EMAIL: admin@ci.test
+      ADMIN_PASSWORD: ci-admin-password
+      BALL_INTERVAL_MS: "800"
+      PORT: "8080"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Start the server
+        run: |
+          nohup npm start > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs localhost:8080/api/health && break; sleep 1; done
+          curl -fs localhost:8080/api/health
+      - run: node scripts/contract.mjs http://localhost:8080
+      - run: node scripts/loadtest.mjs http://localhost:8080 50 20
+      - run: node scripts/a11y.mjs http://localhost:8080
+      - run: node scripts/offline-check.mjs http://localhost:8080 offline.png
+      - if: failure()
+        run: tail -100 server.log
+
   docker:
     runs-on: ubuntu-latest
     needs: test
