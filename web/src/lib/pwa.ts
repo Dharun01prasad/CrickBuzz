@@ -48,3 +48,43 @@ export async function disableWicketAlerts(): Promise<void> {
   await api('/api/push/unsubscribe', { body: { endpoint: sub.endpoint } }).catch(() => {});
   await sub.unsubscribe();
 }
+
+/**
+ * PWA install: Chrome fires `beforeinstallprompt` once, often before React mounts, so capture it at
+ * module load and let the UI subscribe.
+ */
+interface InstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+let deferred: InstallPromptEvent | null = null;
+const installListeners = new Set<() => void>();
+const notifyInstall = () => installListeners.forEach((l) => l());
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e as InstallPromptEvent;
+    notifyInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferred = null;
+    notifyInstall();
+  });
+}
+export const installState = {
+  subscribe(l: () => void) {
+    installListeners.add(l);
+    return () => {
+      installListeners.delete(l);
+    };
+  },
+  canInstall: () => deferred !== null,
+  async install(): Promise<boolean> {
+    if (!deferred) return false;
+    const e = deferred;
+    deferred = null;
+    notifyInstall();
+    await e.prompt();
+    return (await e.userChoice).outcome === 'accepted';
+  },
+};

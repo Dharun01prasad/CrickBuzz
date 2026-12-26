@@ -2,6 +2,7 @@ import { LogOut, Wifi, WifiOff } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { initials } from '../lib/format';
 import type { ConnState } from '../lib/live';
+import { InstallButton } from './InstallButton';
 
 const CONN: Record<ConnState, { label: string; cls: string }> = {
   live: { label: 'Live', cls: 'text-lime' },
@@ -26,6 +27,7 @@ export function TopBar({ conn, extra }: { conn: ConnState; extra?: React.ReactNo
           </h1>
         </a>
         <div className="flex items-center gap-2">
+          <InstallButton />
           {extra}
           <span className={`hidden items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs sm:flex ${c.cls}`} role="status" aria-live="polite">
             {conn === 'offline' ? <WifiOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Wifi className="h-3.5 w-3.5" aria-hidden="true" />}
