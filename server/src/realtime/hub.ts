@@ -51,7 +51,7 @@ export class Hub {
   attach(server: Server) {
     server.on('upgrade', (req: IncomingMessage, socket: Duplex, head: Buffer) => {
       const url = new URL(req.url ?? '/', 'http://x');
-      if (url.pathname !== '/ws') return; // let other upgrade handlers (or none) deal with it
+      if (url.pathname !== '/ws' && url.pathname !== '/ws/') return; // let other upgrade handlers (or none) deal with it
       const matchId = url.searchParams.get('matchId') ?? 'demo';
       if (!this.deps.matchExists(matchId)) {
         socket.write('HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n');

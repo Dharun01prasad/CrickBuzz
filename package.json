@@ -22,7 +22,8 @@
     "loadtest": "node scripts/loadtest.mjs",
     "contract": "node scripts/contract.mjs",
     "a11y": "node scripts/a11y.mjs",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "offline-check": "node scripts/offline-check.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
