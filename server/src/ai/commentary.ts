@@ -13,7 +13,12 @@ function choose(seq: number, options: string[], salt = 0): string {
  * Instant, deterministic commentary built from the ball fields only. Every ball gets one of these
  * immediately; the LLM (when budget allows) replaces it with a richer line a moment later.
  */
-export function templateCommentary(b: Ball): string {
+export function templateCommentary(b: Ball, notes: string[] = []): string {
+  const line = baseLine(b);
+  return notes.length ? `${line} ${notes.join(' ')}` : line;
+}
+
+function baseLine(b: Ball): string {
   const bat = surname(b.batter);
   const bowl = surname(b.bowler);
   const s = b.score;
@@ -175,12 +180,12 @@ export class CommentaryBudget {
     return !!b.wicketKind || b.runsBat >= 4 || (b.extraType !== null && b.extraRuns >= 4) || b.ballInOver === 6;
   }
 
-  take(b: Ball): boolean {
+  take(b: Ball, milestone = false): boolean {
     const now = Date.now();
     this.tokens = Math.min(this.capacity, this.tokens + ((now - this.last) / 60_000) * this.refillPerMin);
     this.last = now;
     if (this.viewers() <= 0) return false;
-    const need = CommentaryBudget.notable(b) ? 1 : this.capacity - 1; // plain balls only when the bucket is nearly full
+    const need = milestone || CommentaryBudget.notable(b) ? 1 : this.capacity - 1; // plain balls only when the bucket is nearly full
     if (this.tokens < need) return false;
     this.tokens -= 1;
     return true;
@@ -192,18 +197,19 @@ export class CommentaryBudget {
  * If the LLM falls behind (queue > 2), older balls get template lines so commentary never lags the feed.
  */
 export class CommentaryWorker {
-  private queue: Ball[] = [];
+  private queue: { b: Ball; notes: string[] }[] = [];
   private busy = false;
 
   constructor(
     private llm: Llm,
     private publish: (out: CommentaryOut, ball: Ball) => Promise<void>,
-    private budget: { take(b: Ball): boolean } = { take: () => true },
+    private budget: { take(b: Ball, milestone?: boolean): boolean } = { take: () => true },
     private timeoutMs = 8000,
   ) {}
 
-  enqueue(ball: Ball) {
-    this.queue.push(ball);
+  /** notes: milestone sentences (from milestonesFor) to weave into the line. */
+  enqueue(ball: Ball, notes: string[] = []) {
+    this.queue.push({ b: ball, notes });
     void this.drain();
   }
 
@@ -214,10 +220,10 @@ export class CommentaryWorker {
       while (this.queue.length) {
         while (this.queue.length > 2) {
           const old = this.queue.shift()!;
-          await this.publish({ seq: old.seq, text: templateCommentary(old), source: 'template' }, old).catch(() => {});
+          await this.publish({ seq: old.b.seq, text: templateCommentary(old.b, old.notes), source: 'template' }, old.b).catch(() => {});
         }
-        const b = this.queue.shift()!;
-        const out = await this.generate(b);
+        const { b, notes } = this.queue.shift()!;
+        const out = await this.generate(b, notes);
         await this.publish(out, b).catch(() => {});
       }
     } finally {
@@ -225,18 +231,18 @@ export class CommentaryWorker {
     }
   }
 
-  async generate(b: Ball): Promise<CommentaryOut> {
-    if (this.llm.available('commentary') && this.budget.take(b)) {
-      const facts = describe(b);
+  async generate(b: Ball, notes: string[] = []): Promise<CommentaryOut> {
+    if (this.llm.available('commentary') && this.budget.take(b, notes.length > 0)) {
+      const facts = describe(b, notes);
       const c = await this.llm.complete({ task: 'commentary', system: SYSTEM, user: facts, maxTokens: 60, temperature: 0.9, timeoutMs: this.timeoutMs });
       const line = c?.text.split('\n')[0].replace(/^["']|["']$/g, '').trim();
       if (line && line.length > 8 && line.length < 220 && numbersOk(line, facts)) return { seq: b.seq, text: line, source: 'llm' };
     }
-    return { seq: b.seq, text: templateCommentary(b), source: 'template' };
+    return { seq: b.seq, text: templateCommentary(b, notes), source: 'template' };
   }
 }
 
-function describe(b: Ball): string {
+function describe(b: Ball, notes: string[] = []): string {
   const parts = [
     `Over ${b.over}.${b.ballInOver} (innings ${b.innings})`,
     `Bowler: ${b.bowler}`,
@@ -249,6 +255,7 @@ function describe(b: Ball): string {
   if (b.wicketKind) parts.push(`WICKET: ${b.playerOut} out, ${b.wicketKind}${b.fielder ? `, fielder ${b.fielder}` : ''}`);
   parts.push(`Score after the ball: ${b.score.battingTeam} ${b.score.runs}/${b.score.wickets} in ${b.score.overs} overs`);
   if (b.score.target) parts.push(`Target ${b.score.target}`);
+  for (const n of notes) parts.push(`Milestone (mention it): ${n}`);
   return parts.join('\n');
 }
 

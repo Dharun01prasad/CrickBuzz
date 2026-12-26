@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TEAM_POOL, type CycleMeta, type MatchScore, createScore } from '@krik/shared';
+import { TEAM_POOL, type CycleMeta, type MatchScore, createScore, milestonesFor } from '@krik/shared';
 import { ask, REFUSAL } from '../src/ai/ask.js';
 import { templateCommentary } from '../src/ai/commentary.js';
 import { buildFacts, factNumbers, ungroundedNumbers } from '../src/ai/facts.js';
@@ -112,6 +112,23 @@ describe('templates', () => {
       score = next;
       if (score.status === 'complete') break;
     }
+  });
+  it('weaves milestones from the scorecard into the line', () => {
+    const rng = seededRng('m');
+    const long = { ...meta, formatOvers: 20 };
+    let score = createScore(long);
+    let found = 0;
+    for (let i = 1; i < 400 && found < 3; i++) {
+      const { ball, next } = buildBall(score, generateDelivery(score, rng), i);
+      const notes = milestonesFor(score, next, ball).map((m) => m.text);
+      if (notes.length) {
+        found++;
+        const line = templateCommentary(ball, notes);
+        for (const n of notes) expect(line.endsWith(n) || line.includes(`${n} `)).toBe(true);
+      }
+      score = next.status === 'complete' ? createScore({ ...long, cycle: long.cycle + i }) : next;
+    }
+    expect(found).toBeGreaterThan(0);
   });
   it('innings summary has three highlights', () => {
     const sum = templateSummary(s, 1);

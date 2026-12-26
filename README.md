@@ -23,6 +23,7 @@ A real-time cricket match centre: a live scoreboard and ball-by-ball feed over W
   - [AI: commentary, Ask, summaries](#ai-commentary-ask-summaries)
   - [The AI budget](#the-ai-budget)
   - [Win predictor and projection](#win-predictor-and-projection)
+  - [Milestones](#milestones)
   - [Scaling out (G1)](#scaling-out-g1)
 - [Walkthrough answers](#walkthrough-answers)
 - [Testing](#testing)
@@ -221,6 +222,13 @@ During a chase the scoreboard shows a **win predictor** bar; in the first inning
 
 Ask uses it too: asked "who will win?", it refuses to forecast, gives the current score, and quotes the predictor as a labelled estimate.
 
+### Milestones
+
+`shared/src/milestones.ts` compares the scorecard before and after each ball and reports a batter's fifty or hundred, 50 and 100 partnerships, a bowler's third and fifth wicket, and team totals of 50, 100 and so on. It is pure, so the server and client agree:
+
+- The server adds the sentence to that ball's commentary. It also hands the sentence to the LLM as a fact to mention, so the numbers stay grounded.
+- The client shows a banner (**FIFTY**, **50 STAND**, **3 WICKETS**) and reads it out through the screen-reader live region.
+
 ### Scaling out (G1)
 
 - `deploy/docker-compose.prod.yml` runs **two API/WebSocket instances** behind Caddy (round-robin, health-checked).
@@ -256,7 +264,7 @@ Not a problem: **LLM cost**. Commentary is at most one call per ball, never per 
 ## Testing
 
 ```bash
-npm test                                   # 21 unit (reducer, win predictor) + 51 integration/unit (API, WS, predictions, chat, AI, LLM budget, hardening)
+npm test                                   # 24 unit (reducer, win predictor, milestones) + 52 integration/unit (API, WS, predictions, chat, AI, LLM budget, hardening)
 npm run typecheck                          # shared, server, web
 npm run contract -- https://<live-url>     # 13 contract checks against any deployment
 npm run loadtest -- https://<live-url> 50 30   # N clients, latency, completeness, reconnect replay

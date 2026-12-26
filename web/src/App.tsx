@@ -55,7 +55,7 @@ export default function App() {
   const [announce, setAnnounce] = useState('');
   const [, tick] = useState(0);
 
-  useEffect(() => store.onBall((b) => setAnnounce(spokenBall(b))), [store]);
+  useEffect(() => store.onBall((b, ms) => setAnnounce([spokenBall(b), ...ms.map((m) => m.text)].join(' '))), [store]);
   useEffect(() => {
     const t = setInterval(() => tick((n) => n + 1), 15_000);
     return () => clearInterval(t);

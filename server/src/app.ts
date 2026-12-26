@@ -7,6 +7,7 @@ import compress from '@fastify/compress';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import { z } from 'zod';
+import { milestonesFor } from '@krik/shared';
 import { CommentaryBudget, CommentaryWorker } from './ai/commentary.js';
 import { Llm } from './ai/llm.js';
 import { Summaries, SummaryUpgrader } from './ai/summaries.js';
@@ -235,7 +236,7 @@ export async function buildApp(config: Config): Promise<App> {
       await store.setCommentary(ball.matchId, ball.seq, out.text, out.source === 'llm');
       await bus.publish(ball.matchId, { type: 'commentary', matchId: ball.matchId, seq: ball.seq, text: out.text, ai: out.source === 'llm' });
     }, new CommentaryBudget(() => viewers.get(match.id) ?? hub.count(match.id)));
-    runner.onBall((e) => commentary.enqueue(e.ball));
+    runner.onBall((e) => commentary.enqueue(e.ball, milestonesFor(e.before, e.after, e.ball).map((m) => m.text)));
     runner.onCycleEnd((cycle) => ctx.predictions.voidCycle(match.id, cycle));
     runner.onBall(async (e) => {
       const { ball } = e;

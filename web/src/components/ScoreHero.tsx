@@ -3,7 +3,9 @@ import { currentInnings, oversString, projectedScore, runRate, snapshot, winProb
 import { BallChip, EmptyChip } from './BallChip';
 import type { LiveStore } from '../lib/live';
 
-type Moment = { kind: 'four' | 'six' | 'out'; key: number } | null;
+type Moment = { kind: 'four' | 'six' | 'out' | 'milestone'; key: number; label: string; color: string; note?: string } | null;
+
+const MILESTONE_COLOR = { batter: 'var(--color-lime)', partnership: 'var(--color-four)', team: 'var(--color-four)', bowler: 'var(--color-out)' } as const;
 
 function TeamMark({ team, size = 'md' }: { team: TeamInfo; size?: 'md' | 'sm' }) {
   return (
@@ -20,12 +22,18 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
 
   useEffect(
     () =>
-      store.onBall((b: Ball) => {
-        const kind = b.wicketKind ? 'out' : b.runsBat === 6 ? 'six' : b.runsBat === 4 ? 'four' : null;
-        if (!kind) return;
-        setMoment({ kind, key: b.seq });
+      store.onBall((b: Ball, milestones) => {
+        // A milestone outranks the shot that brought it up: a six to reach fifty shows FIFTY.
+        const m = milestones.find((x) => x.kind === 'batter' || x.kind === 'bowler') ?? milestones[0];
+        let next: Moment = null;
+        if (m) next = { kind: 'milestone', key: b.seq, label: m.label, color: MILESTONE_COLOR[m.kind], note: m.text };
+        else if (b.wicketKind) next = { kind: 'out', key: b.seq, label: 'WICKET', color: 'var(--color-out)' };
+        else if (b.runsBat === 6) next = { kind: 'six', key: b.seq, label: 'SIX', color: 'var(--color-lime)' };
+        else if (b.runsBat === 4) next = { kind: 'four', key: b.seq, label: 'FOUR', color: 'var(--color-four)' };
+        if (!next) return;
+        setMoment(next);
         window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => setMoment(null), 1600);
+        timer.current = window.setTimeout(() => setMoment(null), next.kind === 'milestone' ? 2600 : 1600);
       }),
     [store],
   );
@@ -48,16 +56,17 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
   const win = winProbability(score);
   const proj = projectedScore(score);
 
-  const flash = moment ? { four: 'var(--color-four)', six: 'var(--color-lime)', out: 'var(--color-out)' }[moment.kind] : undefined;
+  const flash = moment?.color;
 
   return (
     <section aria-labelledby="score-heading" className="card relative overflow-hidden">
       {moment && <div key={moment.key} className="pointer-events-none absolute inset-0 animate-flash" style={{ ['--flash' as string]: flash }} aria-hidden="true" />}
       {moment && (
         <div key={`s${moment.key}`} className="pointer-events-none absolute right-4 top-14 animate-pop sm:right-6" aria-hidden="true">
-          <span className="num-xl text-5xl sm:text-6xl" style={{ color: flash, WebkitTextStroke: moment.kind === 'six' ? '0' : undefined }}>
-            {moment.kind === 'out' ? 'WICKET' : moment.kind === 'six' ? 'SIX' : 'FOUR'}
+          <span className={`num-xl block text-right ${moment.label.length > 7 ? 'text-4xl sm:text-5xl' : 'text-5xl sm:text-6xl'}`} style={{ color: flash }}>
+            {moment.label}
           </span>
+          {moment.note && <span className="mt-1 block max-w-[15rem] text-right text-xs font-semibold text-chalk/90 sm:text-sm">{moment.note}</span>}
         </div>
       )}
 

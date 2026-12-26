@@ -3,6 +3,7 @@ import {
   applyBall,
   cloneScore,
   createScore,
+  milestonesFor,
   type Ball,
   type Bucket,
   type ChatMessage,
@@ -10,10 +11,13 @@ import {
   type InningsSummary,
   type LeaderboardEntry,
   type MatchScore,
+  type Milestone,
   type OverTarget,
   type ServerMessage,
 } from '@krik/shared';
 import { api } from './api';
+
+export type BallListener = (b: Ball, milestones: Milestone[]) => void;
 
 export type ConnState = 'connecting' | 'live' | 'reconnecting' | 'offline';
 
@@ -80,7 +84,7 @@ export class LiveStore {
   private retries = 0;
   private retryTimer: number | null = null;
   private stopped = false;
-  private ballListeners = new Set<(b: Ball) => void>();
+  private ballListeners = new Set<BallListener>();
 
   constructor(matchId: string) {
     this.state = {
@@ -113,7 +117,8 @@ export class LiveStore {
     };
   };
 
-  onBall(l: (b: Ball) => void) {
+  /** Called for each live ball (not replayed history), with any milestones it brought up. */
+  onBall(l: BallListener) {
     this.ballListeners.add(l);
     return () => {
       this.ballListeners.delete(l);
@@ -315,7 +320,8 @@ export class LiveStore {
     const prior = s.balls.filter((b) => b.seq < ball.seq);
     const balls = prior.length >= MAX_BALLS ? [...prior.slice(-MAX_BALLS + 1), ball] : [...prior, ball];
     this.set({ score, balls, lastSeq: ball.seq, lastBallAt: Date.now() });
-    for (const l of this.ballListeners) l(ball);
+    const moments = this.ballListeners.size ? milestonesFor(s.score, score, ball) : [];
+    for (const l of this.ballListeners) l(ball, moments);
     if (ball.seq % 6 === 0) this.saveCache();
   }
 
