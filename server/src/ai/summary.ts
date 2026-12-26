@@ -34,11 +34,18 @@ export async function summariseInnings(score: MatchScore, innings: number, llm: 
   const fallback = templateSummary(score, innings);
   if (!allowLlm || !llm.available('summary')) return fallback;
   const facts = buildFacts(score);
-  const focus = { match: facts.match, innings: facts.innings.find((i) => i.innings === innings), previous: facts.innings.filter((i) => i.innings < innings) };
+  const inn = facts.innings.find((i) => i.innings === innings);
+  // Describe the match as it stood when this innings ended, so the first innings is never "chasing".
+  const { teams, venue, format, toss, result, target } = facts.match;
+  const situation =
+    innings === 1
+      ? { teams, venue, format, toss, role: 'batted first and set the target', targetSet: inn ? inn.runs + 1 : null }
+      : { teams, venue, format, toss, role: 'batted second, chasing', target, result };
+  const focus = { match: situation, innings: inn, previous: facts.innings.filter((i) => i.innings < innings) };
   const r = await llm.json<{ summary?: string; highlights?: string[] }>({
     system: SYSTEM,
-    user: `Summarise innings ${innings}.\nFACTS:\n${JSON.stringify(focus)}`,
-    temperature: 0.5,
+    user: `Summarise innings ${innings} (${inn?.battingTeam ?? 'the batting side'} ${situation.role}).\nFACTS:\n${JSON.stringify(focus)}`,
+    temperature: 0.2,
     maxTokens: 300,
     timeoutMs: 10000,
     task: 'summary',

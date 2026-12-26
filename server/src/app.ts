@@ -9,7 +9,7 @@ import fastifyStatic from '@fastify/static';
 import { z } from 'zod';
 import { CommentaryBudget, CommentaryWorker } from './ai/commentary.js';
 import { Llm } from './ai/llm.js';
-import { Summaries } from './ai/summaries.js';
+import { Summaries, SummaryUpgrader } from './ai/summaries.js';
 import { summariseInnings } from './ai/summary.js';
 import { readAuth } from './auth/guard.js';
 import { authRoutes } from './auth/routes.js';
@@ -81,6 +81,7 @@ export async function buildApp(config: Config): Promise<App> {
     log: app.log,
   });
 
+  const summaries = new Summaries(db);
   const ctx: Ctx = {
     config,
     db,
@@ -92,7 +93,8 @@ export async function buildApp(config: Config): Promise<App> {
     llm,
     predictions: new Predictions(db),
     chat: new Chat(db, bus, limiter, new Moderator(llm)),
-    summaries: new Summaries(db),
+    summaries,
+    summaryUpgrader: new SummaryUpgrader(llm, bus, summaries, store, app.log),
     push: new Push(db, config, app.log),
     matches,
     runners,
@@ -238,7 +240,7 @@ export async function buildApp(config: Config): Promise<App> {
     runner.onBall(async (e) => {
       if (!e.inningsCompleted) return;
       const s = await summariseInnings(e.after, e.inningsCompleted, llm, (viewers.get(match.id) ?? hub.count(match.id)) > 0);
-      const summary = { matchId: e.ball.matchId, cycle: e.ball.cycle, innings: e.inningsCompleted, summary: s.summary, highlights: s.highlights, ts: Date.now() };
+      const summary = { matchId: e.ball.matchId, cycle: e.ball.cycle, innings: e.inningsCompleted, summary: s.summary, highlights: s.highlights, ts: Date.now(), source: s.source };
       await ctx.summaries.save(summary, s.source);
       await bus.publish(e.ball.matchId, { type: 'innings_summary', ...summary });
     });

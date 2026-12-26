@@ -40,6 +40,17 @@ export function spokenBall(b: Ball): string {
   return `${b.over}.${b.ballInOver}: ${what} ${s.battingTeam} ${s.runs} for ${s.wickets}, ${s.overs} overs.`;
 }
 
+/** Chat timestamp: time today, "Yesterday 3:56 PM", otherwise "24 Dec, 3:56 PM". */
+export function chatTime(ts: number, now = Date.now()): string {
+  const d = new Date(ts);
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(new Date(now)) - day(d)) / 86_400_000);
+  if (diff <= 0) return time;
+  if (diff === 1) return `Yesterday ${time}`;
+  return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${time}`;
+}
+
 export function timeAgo(ts: number, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - ts) / 1000));
   if (s < 10) return 'just now';

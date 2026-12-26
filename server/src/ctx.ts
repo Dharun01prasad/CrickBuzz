@@ -11,7 +11,7 @@ import type { Predictions } from './predictions/service.js';
 import type { Bus } from './realtime/bus.js';
 import type { Hub } from './realtime/hub.js';
 import type { SimRunner } from './sim/runner.js';
-import type { Summaries } from './ai/summaries.js';
+import type { Summaries, SummaryUpgrader } from './ai/summaries.js';
 import type { Push } from './push/service.js';
 
 export interface Ctx {
@@ -26,6 +26,7 @@ export interface Ctx {
   predictions: Predictions;
   chat: Chat;
   summaries: Summaries;
+  summaryUpgrader: SummaryUpgrader;
   push: Push;
   matches: Map<string, LiveMatch>;
   runners: Map<string, SimRunner>;

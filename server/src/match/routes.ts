@@ -47,6 +47,8 @@ export async function matchRoutes(app: FastifyInstance, ctx: Ctx) {
   app.get('/api/matches/:id', async (req) => {
     const m = live(req);
     const runner = ctx.runners.get(m.id);
+    const summaries = await ctx.summaries.latest(m.id, 2);
+    ctx.summaryUpgrader.maybeUpgrade(m, summaries);
     return {
       match: {
         ...(await summary(m)),
@@ -55,7 +57,7 @@ export async function matchRoutes(app: FastifyInstance, ctx: Ctx) {
         predictionOpenFor: predictionOpenFor(m.score),
         buckets: BUCKETS,
         sim: runner ? { running: runner.running, intervalMs: runner.intervalMs } : null,
-        summaries: await ctx.summaries.latest(m.id, 2),
+        summaries,
       },
     };
   });

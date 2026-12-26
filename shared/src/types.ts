@@ -112,6 +112,8 @@ export interface InningsSummary {
   summary: string;
   highlights: string[];
   ts: number;
+  /** 'llm' when the AI wrote it, 'template' for the data-only fallback. */
+  source?: 'llm' | 'template';
 }
 
 /** Messages pushed over the WebSocket. */

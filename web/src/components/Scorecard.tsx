@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Database, Sparkles } from 'lucide-react';
 import { oversString, runRate, type InningsScore, type InningsSummary, type MatchScore } from '@krik/shared';
 import { Manhattan } from './Manhattan';
+import { Worm } from './Worm';
 
 export function Scorecard({ score }: { score: MatchScore }) {
   const played = score.innings.filter((i) => i.legalBalls > 0 || i.overs.length > 0 || i.number === 1);
@@ -23,6 +24,17 @@ export function Scorecard({ score }: { score: MatchScore }) {
           <Meta k="Status" v={score.result ?? (score.current === 2 ? `Target ${score.target}` : 'First innings')} />
         </dl>
       </div>
+
+      {played.some((i) => i.overs.length > 0) && (
+        <div className="card p-4">
+          <div className="label mb-2">Run race</div>
+          <Worm
+            lines={played.filter((i) => i.overs.length > 0).map((i) => ({ team: teams[i.battingTeam], innings: i }))}
+            formatOvers={score.meta.formatOvers}
+            target={score.target}
+          />
+        </div>
+      )}
 
       <div role="tablist" aria-label="Innings" className="flex gap-2">
         {played.map((i, k) => (
@@ -192,10 +204,13 @@ export function SummaryCard({ s, score }: { s: InningsSummary; score: MatchScore
     <article className="card relative overflow-hidden p-4" aria-label={`Innings ${s.innings} summary`}>
       <div className="absolute inset-y-0 left-0 w-1 bg-lime" aria-hidden="true" />
       <div className="flex items-center gap-2">
-        <Sparkles className="h-3.5 w-3.5 text-lime" aria-hidden="true" />
+        {s.source === 'llm' ? <Sparkles className="h-3.5 w-3.5 text-lime" aria-hidden="true" /> : <Database className="h-3.5 w-3.5 text-dim" aria-hidden="true" />}
         <h3 className="label !text-chalk">
           Innings {s.innings} summary{!sameMatch ? ` · match ${s.cycle}` : ''}
         </h3>
+        <span className="ml-auto text-[11px] text-faint" title={s.source === 'llm' ? 'Written by the AI from the match data; every number checked against it' : 'Built straight from the match data'}>
+          {s.source === 'llm' ? 'AI · numbers checked' : 'From match data'}
+        </span>
       </div>
       <p className="mt-2 text-[15px] leading-relaxed">{s.summary}</p>
       <ul className="mt-3 space-y-1.5">

@@ -3,7 +3,7 @@ import { SendHorizontal, ShieldAlert } from 'lucide-react';
 import type { ChatMessage } from '@krik/shared';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { initials } from '../lib/format';
+import { chatTime, initials } from '../lib/format';
 
 const LIMIT = 5;
 const WINDOW = 10_000;
@@ -110,7 +110,7 @@ export function ChatPanel({ matchId, messages, compact = false }: { matchId: str
                 <p className="text-[12px] text-dim">
                   <span className={`font-semibold ${row.m.user.id === user?.id ? 'text-lime' : 'text-chalk'}`}>{row.m.user.name}</span>{' '}
                   <time className="text-faint" dateTime={new Date(row.m.ts).toISOString()}>
-                    {new Date(row.m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {chatTime(row.m.ts)}
                   </time>
                 </p>
                 <p className="break-words text-[15px] leading-snug">{row.m.text}</p>
