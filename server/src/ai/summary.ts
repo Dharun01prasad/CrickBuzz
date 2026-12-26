@@ -8,7 +8,7 @@ export interface SummaryOut {
   source: 'llm' | 'template';
 }
 
-const SYSTEM = `You write a short innings summary for cricket fans from FACTS (JSON). Use ONLY the facts; every number must appear in them; these are fictional players, use no outside knowledge.
+const SYSTEM = `You write a short innings summary for cricket fans from FACTS (JSON). Use ONLY the facts; every number must appear in them; these are fictional players, use no outside knowledge. Refer to players by name, never he/she (some players are women).
 Reply ONLY with JSON: {"summary": "<2 sentences>", "highlights": ["<highlight 1>", "<highlight 2>", "<highlight 3>"]}. Each highlight under 18 words.`;
 
 /** Data-only summary: always correct, used when the LLM is unavailable or its answer fails the number check. */
