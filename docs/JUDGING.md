@@ -15,7 +15,7 @@ Each rubric line has a quick check you can run against the live URL, with a poin
 | **G2** | AI innings summary + 3 highlights | At each innings break a summary card appears with 3 highlights, labelled *AI · numbers checked* or *From match data*. | `server/src/ai/summary.ts`, `server/src/ai/summaries.ts` |
 | **Bonus** | Push for wickets | Tap **Wicket alerts**, allow notifications, and wait for a wicket (or force one as admin). | `server/src/push/service.ts`, `web/src/sw.ts` |
 | **Bonus** | PWA, offline scorecard | Install from the browser menu. Go offline and reload: the last scorecard renders with a banner. `npm run offline-check -- $URL` | `web/src/sw.ts`, `web/src/lib/live.ts` |
-| **Bonus** | Voice Ask | Ask tab: the mic button. Answers can be read aloud. Also **Listen** beside Commentary turns the feed into radio commentary. | `web/src/components/AskPanel.tsx`, `web/src/components/ListenButton.tsx` |
+| **Bonus** | Voice Ask | Ask tab: the mic button, in English or Hindi. Answers can be read aloud. Also **Listen** beside Commentary turns the feed into radio commentary. | `web/src/components/AskPanel.tsx`, `web/src/components/ListenButton.tsx` |
 
 ## Admin controls
 

@@ -47,6 +47,21 @@ export function AskPanel({ matchId }: { matchId: string }) {
   const [thread, setThread] = useState<QA[]>([]);
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
+  const [voiceLang, setVoiceLang] = useState<'en' | 'hi'>(() => {
+    try {
+      return localStorage.getItem('krik.voiceLang') === 'hi' ? 'hi' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+  const pickVoiceLang = (l: 'en' | 'hi') => {
+    setVoiceLang(l);
+    try {
+      localStorage.setItem('krik.voiceLang', l);
+    } catch {
+      /* private mode */
+    }
+  };
   const [speak, setSpeak] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const rec = useRef<SpeechRec | null>(null);
@@ -94,7 +109,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
     }
     setVoiceError(null);
     const r = new Speech();
-    r.lang = 'en-IN';
+    r.lang = voiceLang === 'hi' ? 'hi-IN' : 'en-IN';
     r.interimResults = true;
     r.continuous = false;
     let finalText = '';
@@ -147,7 +162,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
       <div className="scroll-thin max-h-[52dvh] min-h-[180px] flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite" tabIndex={0} role="log" aria-label="Questions and answers">
         {thread.length === 0 && (
           <div>
-            <p className="text-sm text-dim">Ask about this match: scores, players, partnerships, the chase. Answers come from the live data, and the AI won't make up a number.</p>
+            <p className="text-sm text-dim">Ask about this match, in English or <span lang="hi">हिंदी</span>: scores, players, partnerships, the chase. Answers come from the live data, and the AI won't make up a number.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
                 <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-line-strong px-3 py-1.5 text-[13px] text-chalk hover:border-lime/60 hover:bg-turf-2" lang={langOf(s)}>
@@ -220,6 +235,28 @@ export function AskPanel({ matchId }: { matchId: string }) {
             Ask
           </button>
         </div>
+        {Speech && (
+          <div className="mt-2 flex items-center gap-1.5 text-xs text-dim" role="group" aria-label="Voice language">
+            <span>Speak in</span>
+            {(
+              [
+                ['en', 'English', undefined],
+                ['hi', 'हिंदी', 'hi'],
+              ] as const
+            ).map(([id, label, lang]) => (
+              <button
+                key={id}
+                type="button"
+                lang={lang}
+                aria-pressed={voiceLang === id}
+                onClick={() => pickVoiceLang(id)}
+                className={`rounded-full border px-2 py-0.5 ${voiceLang === id ? 'border-lime/50 bg-lime/10 text-lime' : 'border-line hover:text-chalk'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         {voiceError && <p className="mt-2 text-xs text-out">{voiceError}</p>}
       </form>
     </section>
