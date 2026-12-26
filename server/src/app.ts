@@ -1,7 +1,7 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import cors from '@fastify/cors';
 import compress from '@fastify/compress';
 import rateLimit from '@fastify/rate-limit';
@@ -195,9 +195,17 @@ export async function buildApp(config: Config): Promise<App> {
   const here = dirname(fileURLToPath(import.meta.url));
   const webDist = config.WEB_DIST ? resolve(config.WEB_DIST) : [join(here, '..', '..', 'web', 'dist'), join(here, '..', 'web', 'dist'), join(here, 'web')].find((p) => existsSync(join(p, 'index.html')));
   if (webDist && existsSync(join(webDist, 'index.html'))) {
+    // index.html is served by hand so link previews get an absolute og:image for this host.
+    const indexFile = join(webDist, 'index.html');
+    const serveIndex = (req: FastifyRequest, reply: FastifyReply) => {
+      const host = /^[A-Za-z0-9.:-]+$/.test(req.host) ? req.host : 'localhost';
+      const html = readFileSync(indexFile, 'utf8').replace('content="/og.png"', `content="${req.protocol}://${host}/og.png"`);
+      return reply.type('text/html; charset=utf-8').header('cache-control', 'no-cache').send(html);
+    };
     await app.register(fastifyStatic, {
       root: webDist,
       wildcard: true,
+      index: false,
       setHeaders(res, path) {
         // @fastify/static hands us either a raw ServerResponse or a FastifyReply depending on version.
         const r = res as unknown as { setHeader?: (k: string, v: string) => void; header?: (k: string, v: string) => void };
@@ -205,8 +213,10 @@ export async function buildApp(config: Config): Promise<App> {
         set('cache-control', /[\\/]assets[\\/]/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache');
       },
     });
+    app.get('/', serveIndex);
+    app.get('/index.html', serveIndex);
     app.setNotFoundHandler((req, reply) => {
-      if (req.method === 'GET' && !req.url.startsWith('/api') && !req.url.startsWith('/ws')) return reply.sendFile('index.html');
+      if (req.method === 'GET' && !req.url.startsWith('/api') && !req.url.startsWith('/ws')) return serveIndex(req, reply);
       return reply.code(404).send({ error: { code: 'NOT_FOUND', message: `Route ${req.method} ${req.url} not found` } });
     });
   } else {
