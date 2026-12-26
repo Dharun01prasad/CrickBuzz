@@ -89,6 +89,17 @@ describe('ask the match', () => {
   it('refuses unknown questions when no LLM is available', async () => {
     expect((await ask(s, 'Tell me a joke about the bowler', offline)).source).toBe('refusal');
   });
+
+  it('sends a "why" question to the model even when a keyword shortcut matches', async () => {
+    const q = 'Which bowler has been the most economical, and why does it matter for the chase?';
+    const fake = (value: unknown) => ({ available: () => true, json: async () => ({ value }) }) as unknown as Llm;
+    const r = await ask(s, q, fake({ answerable: true, answer: 'Tight bowling keeps the asking rate up.' }));
+    expect(r).toMatchObject({ source: 'ai', intent: 'llm' });
+    // If the model declines, the shortcut is still better than a refusal.
+    expect((await ask(s, q, fake({ answerable: false }))).source).toBe('data');
+    // Without a model, the shortcut answers as before.
+    expect((await ask(s, q, offline)).source).toBe('data');
+  });
 });
 
 describe('grounding guard', () => {

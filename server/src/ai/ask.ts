@@ -30,6 +30,7 @@ function currentInn(f: MatchFacts) {
 }
 
 const FORECAST = /\b(will|going to|predict|prediction|forecast|expect|projected|gonna|who wins|who will win)\b/i;
+const DEEP = /\b(why|how come|explain|compare|comparison|versus|vs|matter|matters|impact|difference|better)\b/i;
 
 const INTENTS: Intent[] = [
   {
@@ -202,16 +203,22 @@ export async function ask(score: MatchScore, question: string, llm: Llm): Promis
     return { answer: `I can't forecast what hasn't happened: the data only covers balls already bowled. Right now: ${now}.${est}`, source: 'refusal', intent: 'forecast' };
   }
 
+  let shortcut: AskResult | null = null;
   const player = findPlayer(f, q);
-  if (player && !/\b(top|most|best|highest)\b/i.test(q)) return { answer: playerAnswer(player), source: 'data', intent: 'player' };
-
+  if (player && !/\b(top|most|best|highest)\b/i.test(q)) shortcut = { answer: playerAnswer(player), source: 'data', intent: 'player' };
   for (const it of INTENTS) {
+    if (shortcut) break;
     if (it.test.test(q)) {
       const a = it.answer(f, q);
-      if (a) return { answer: a, source: 'data', intent: it.name };
+      if (a) shortcut = { answer: a, source: 'data', intent: it.name };
     }
   }
 
+  // A keyword shortcut answers a simple question exactly. A "why" or comparison question needs the
+  // model ("most economical, and why does it matter for the chase?" is not the required rate), so the
+  // shortcut becomes its fallback.
+  const deep = DEEP.test(q) && llm.available('ask');
+  if (shortcut && !deep) return shortcut;
   if (!llm.available('ask')) return { answer: REFUSAL, source: 'refusal', intent: 'unknown' };
 
   const r = await llm.json<{ answerable?: boolean; answer?: string }>({
@@ -223,10 +230,10 @@ export async function ask(score: MatchScore, question: string, llm: Llm): Promis
     task: 'ask',
   });
   if (!r || !r.value.answerable || typeof r.value.answer !== 'string' || !r.value.answer.trim()) {
-    return { answer: REFUSAL, source: 'refusal', intent: 'llm_refused' };
+    return shortcut ?? { answer: REFUSAL, source: 'refusal', intent: 'llm_refused' };
   }
   const answer = r.value.answer.trim().slice(0, 600);
   const bad = ungroundedNumbers(answer, factNumbers(f, [q]));
-  if (bad.length) return { answer: REFUSAL, source: 'refusal', intent: 'ungrounded_numbers' };
+  if (bad.length) return shortcut ?? { answer: REFUSAL, source: 'refusal', intent: 'ungrounded_numbers' };
   return { answer, source: 'ai', intent: 'llm' };
 }
