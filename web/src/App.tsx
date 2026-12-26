@@ -32,6 +32,18 @@ function useMedia(q: string) {
 
 const matchId = new URLSearchParams(location.search).get('match') ?? 'demo';
 
+/** Small footer link to /status (instances, leader, AI quota). */
+function SystemLink() {
+  return (
+    <p className="px-1 text-center text-xs text-faint">
+      <a href="/status" className="underline decoration-line-strong underline-offset-4 hover:text-chalk">
+        System status
+      </a>{' '}
+      · 2 instances · Redis fan-out · seq replay
+    </p>
+  );
+}
+
 export default function App() {
   const store = getStore(matchId);
   const s = useLive(store, (x) => x);
@@ -161,6 +173,7 @@ export default function App() {
             {rtab === 'chat' && <ChatPanel matchId={matchId} messages={s.chat} />}
             {rtab === 'ask' && <AskPanel matchId={matchId} />}
             {user?.role === 'admin' && <AdminPanel matchId={matchId} sim={sim} />}
+            <SystemLink />
           </aside>
         </main>
       ) : (
@@ -187,6 +200,7 @@ export default function App() {
                   <SummaryCard key={`${x.cycle}-${x.innings}`} s={x} score={score} />
                 ))}
                 {user?.role === 'admin' && <AdminPanel matchId={matchId} sim={sim} />}
+                <SystemLink />
               </>
             )}
           </main>

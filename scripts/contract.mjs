@@ -112,9 +112,15 @@ await check('WebSocket /ws?matchId=demo&since=<seq> replays missed balls then st
 });
 
 await check('POST predictions: 201, duplicate rejected, invalid bucket 400, no auth 401', async () => {
-  const m = (await call('GET', '/api/matches/demo')).json.match;
-  const open = m.predictionOpenFor;
-  expect(open, 'no open over');
+  // During the last over of a match there is no next over to predict: wait for the next one.
+  let open = null;
+  let m = null;
+  for (let i = 0; i < 30 && !open; i++) {
+    m = (await call('GET', '/api/matches/demo')).json.match;
+    open = m.predictionOpenFor;
+    if (!open) await new Promise((r) => setTimeout(r, 1000));
+  }
+  expect(open, 'no open over within 30 s');
   const target = open.over + 1 < m.formatOvers ? { innings: open.innings, over: open.over + 1 } : open;
   const r = await call('POST', '/api/matches/demo/predictions', { token: fan, body: { ...target, bucket: '6-10' } });
   expect(r.status === 201, `first prediction gave ${r.status} ${JSON.stringify(r.json)}`);

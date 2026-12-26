@@ -207,7 +207,7 @@ Free-tier LLM quotas are small: Groq allows about **100 requests a day per model
 - **Spend where someone is watching.** Commentary uses the LLM only while viewers are connected, wickets and boundaries first, through a token bucket of about 2 lines a minute. Summaries use the LLM only if someone is watching when the innings ends.
 - **Ask's common questions never touch the LLM** (deterministic intents), and moderation verdicts are cached.
 
-`GET /api/health/details` shows the live budget for each model.
+`GET /api/health/details` shows the live budget for each model. The **`/status` page** shows it too, alongside every API instance the load balancer reaches (leader and follower), their sockets, and the feed's last seq.
 
 ### Win predictor and projection
 
