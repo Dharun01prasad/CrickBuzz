@@ -16,7 +16,7 @@ async function audit(name, viewport, step) {
   await page.waitForTimeout(1500);
   if (step) await step(page);
   await page.waitForTimeout(500);
-  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+  await page.evaluate(() => document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* infinite (pulse) */ } }));
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze();
   console.log(`\n## ${name}: ${r.violations.length} violation types, ${r.passes.length} passing rules`);
   for (const v of r.violations) {
