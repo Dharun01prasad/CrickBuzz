@@ -26,6 +26,7 @@ A real-time cricket match centre: a live scoreboard and ball-by-ball feed over W
   - [Scaling out (G1)](#scaling-out-g1)
 - [Walkthrough answers](#walkthrough-answers)
 - [Testing](#testing)
+- [Known limits](#known-limits)
 - [Decisions and interpretations](#decisions-and-interpretations)
 
 ---
@@ -266,6 +267,16 @@ node scripts/shots.mjs <url> <outDir>      # mobile + desktop screenshots
 GitHub Actions runs typecheck, all tests (against a Postgres service), the build and the Docker image on every push.
 
 Integration tests run against a real Postgres. They include 50 concurrent WebSocket clients, replay during live bowling, concurrent double predictions, the 6th chat message getting 429, and abusive messages getting 422.
+
+---
+
+## Known limits
+
+- **One box.** The two API instances share one machine with Postgres and Redis, so G1 proves the design (fan-out across instances, leader failover) rather than hardware redundancy. Moving Postgres and Redis to managed services and the APIs to separate hosts needs no code changes, only different URLs.
+- **Free-tier AI.** About 100 requests a day per Groq model. The [AI budget](#the-ai-budget) keeps Ask and moderation working all day, but on a busy day more commentary falls back to templates. A paid key lifts this without code changes.
+- **Replay window.** Reconnects replay up to 1,000 balls; older gaps rebuild from REST (see above).
+- **Moderation** is a blocklist plus a small LLM. It catches slurs, threats and hate reliably in English and Hinglish, but subtle sarcasm can pass, and it fails open to the blocklist if every model is unavailable.
+- **Push on iOS** works only after the PWA is installed to the home screen (a Safari rule).
 
 ---
 
