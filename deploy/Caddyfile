@@ -1,5 +1,7 @@
 {$DOMAIN} {
 	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
 	# Round-robin across both instances. WebSocket upgrades are proxied automatically.
 	reverse_proxy api1:8080 api2:8080 {
 		lb_policy round_robin

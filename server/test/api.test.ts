@@ -106,3 +106,24 @@ describe('matches and balls', () => {
     expect((await t.app.inject({ method: 'GET', url: '/api/matches/nope/balls' })).statusCode).toBe(404);
   });
 });
+
+describe('hardening', () => {
+  it('sends security headers', async () => {
+    const r = await t.app.inject({ method: 'GET', url: '/api/health' });
+    expect(r.headers['x-content-type-options']).toBe('nosniff');
+    expect(String(r.headers['content-security-policy'])).toContain("frame-ancestors 'none'");
+  });
+
+  it('limits repeated failed logins per account', async () => {
+    const codes: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      const r = await t.app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'victim@test.dev', password: `guess${i}` } });
+      codes.push(r.statusCode);
+    }
+    expect(codes.slice(0, 10).every((c) => c === 401)).toBe(true);
+    expect(codes.slice(10)).toEqual([429, 429]);
+    // A different account from the same IP is unaffected.
+    const other = await t.app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'someone@test.dev', password: 'x' } });
+    expect(other.statusCode).toBe(401);
+  });
+});

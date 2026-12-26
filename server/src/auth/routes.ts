@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
 import { conflict, unauthorized, notFound } from '../lib/errors.js';
@@ -17,7 +17,18 @@ const loginSchema = z.object({
 });
 
 export async function authRoutes(app: FastifyInstance, ctx: Ctx) {
+  // Generous per IP (a load test may sign up many fans from one machine), strict per account for login.
   const rl = { config: { rateLimit: { max: 300, timeWindow: '1 minute' } } };
+  const loginRl = {
+    config: {
+      rateLimit: {
+        max: 10,
+        timeWindow: '1 minute',
+        hook: 'preHandler' as const, // after body parsing, so the key can include the email
+        keyGenerator: (r: FastifyRequest) => `${r.ip}|${String((r.body as { email?: unknown } | undefined)?.email ?? '').toLowerCase()}`,
+      },
+    },
+  };
   const issue = (u: { id: string; role: 'fan' | 'admin'; name: string }) =>
     signToken({ sub: u.id, role: u.role, name: u.name }, ctx.config.JWT_SECRET, ctx.config.JWT_TTL);
 
@@ -30,7 +41,7 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx) {
     return { token: issue(user), user };
   });
 
-  app.post('/api/auth/login', rl, async (req) => {
+  app.post('/api/auth/login', loginRl, async (req) => {
     const body = parse(loginSchema, req.body);
     const user = await ctx.users.verify(body.email, body.password);
     if (!user) throw unauthorized('Invalid email or password');

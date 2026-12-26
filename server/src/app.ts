@@ -115,6 +115,28 @@ export async function buildApp(config: Config): Promise<App> {
   });
   await app.register(rateLimit, { global: false });
 
+  // Security headers on every response (Caddy adds HSTS in production).
+  const CSP = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self' ws: wss:",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ');
+  app.addHook('onSend', async (_req, reply) => {
+    reply.header('x-content-type-options', 'nosniff');
+    reply.header('referrer-policy', 'strict-origin-when-cross-origin');
+    reply.header('x-frame-options', 'DENY');
+    reply.header('permissions-policy', 'microphone=(self), camera=(), geolocation=()');
+    reply.header('content-security-policy', CSP);
+  });
+
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof HttpError) {
       if (err.headers) reply.headers(err.headers);
