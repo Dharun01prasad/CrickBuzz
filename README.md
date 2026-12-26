@@ -206,7 +206,7 @@ Free-tier LLM quotas are small: Groq allows about **100 requests a day per model
 
 - **A model chain per task.** Ask: `gpt-oss-120b`, then `qwen3.8-27b`, then `gpt-oss-20b`, then Gemini. Moderation: `qwen3.8-27b` first. Background commentary: Gemini first, since latency doesn't matter there. Each model has its own quota, so the tasks don't starve each other.
 - **Quota tracking.** Remaining requests are read from the rate-limit headers on every reply. Background tasks may only use a model while it stays above a **reserve** (40 for commentary, 25 for summaries), so interactive work always has headroom. A 429 cools that model down until the reset time the provider reports. Gemini reports nothing, so a daily cap (`GEMINI_DAILY_CAP`) is counted locally.
-- **Spend where someone is watching.** Commentary uses the LLM only while viewers are connected, wickets and boundaries first, through a token bucket of about 2 lines a minute. Summaries use the LLM only if someone is watching when the innings ends.
+- **Spend where someone is watching.** Commentary uses the LLM only while viewers are connected, wickets and boundaries first, through a token bucket of about 4 lines a minute (every big moment, plus a share of the rest). Summaries use the LLM only if someone is watching when the innings ends.
 - **Ask's common questions never touch the LLM** (deterministic intents), and moderation verdicts are cached.
 
 `GET /api/health/details` shows the live budget for each model. The **`/status` page** shows it too, alongside every API instance the load balancer reaches (leader and follower), their sockets, and the feed's last seq.

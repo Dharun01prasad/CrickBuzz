@@ -40,7 +40,7 @@ const schema = z.object({
   GROQ_MODEL_ALT: z.string().default('openai/gpt-oss-20b'),
   GEMINI_API_KEY: z.string().optional(),
   /** Gemini doesn't report quota in headers, so we cap our own daily use. */
-  GEMINI_DAILY_CAP: z.coerce.number().int().min(0).default(500),
+  GEMINI_DAILY_CAP: z.coerce.number().int().min(0).default(1000),
   GEMINI_MODEL: z.string().default('gemini-flash-lite-latest'),
   LLM_DISABLED: bool,
   VAPID_PUBLIC_KEY: z.string().optional(),

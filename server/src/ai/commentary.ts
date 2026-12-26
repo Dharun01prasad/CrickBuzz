@@ -71,7 +71,7 @@ export interface CommentaryOut {
 
 /**
  * Decides which deliveries get an LLM line. Free-tier quotas are small, so the model is spent where a
- * viewer will notice: only while someone is watching, wickets and boundaries first, and at most ~2 per
+ * viewer will notice: only while someone is watching, wickets and boundaries first, and at most ~4 per
  * minute on average (token bucket). Every other ball still gets an instant, varied template line.
  */
 export class CommentaryBudget {
@@ -80,8 +80,8 @@ export class CommentaryBudget {
 
   constructor(
     private viewers: () => number,
-    private capacity = 6,
-    private refillPerMin = 2,
+    private capacity = 8,
+    private refillPerMin = 4,
   ) {
     this.tokens = capacity;
   }
