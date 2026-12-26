@@ -33,7 +33,7 @@ deploy/lightsail.sh
 It does the following:
 
 1. Creates an SSH key pair, saved in `deploy/.keys/` (gitignored).
-2. Creates the instance in `ap-south-1` (Mumbai), choosing the cheapest bundle with a public IPv4 and at least 2 GB of RAM. A first-boot script adds swap, kernel limits and Docker.
+2. Creates the instance in `us-east-1` (N. Virginia; this account's organisation policy blocks Lightsail in other regions), choosing the cheapest bundle with a public IPv4 and at least 2 GB of RAM. A first-boot script adds swap, kernel limits and Docker.
 3. Allocates a static IP and opens ports 22, 80 and 443.
 4. Writes `deploy/.env` with fresh random secrets: Postgres password, JWT secret and the admin password. The LLM keys come from the root `.env`.
 5. Builds the image locally (`linux/amd64`), ships it over SSH and starts the stack.
