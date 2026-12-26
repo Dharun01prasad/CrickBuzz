@@ -252,6 +252,7 @@ Each version ends with: tests green → commit → push → (from v0.4) deploy. 
 | **v0.4 Scale + deploy** | Redis pub/sub + leader lock, 2 hub instances behind Caddy (G1), Docker images, AWS deploy (HTTPS), 50→500-client load test + reconnect test on the live URL, contract test suite against `BASE_URL` | 🟡 2-instance stack verified locally (512 MB limits, 150 clients PASS, contract 13/13, failover); one-command Lightsail deploy ready; waiting on `lightsail:*` permission |
 | **v0.5 Bonus** | PWA + offline scorecard, wicket Web Push, voice Ask (speech in + spoken answer) | ✅ built; offline verified in a real browser (`scripts/offline-check.mjs`); install button; push and voice to verify on live HTTPS |
 | **v0.6 Beyond the brief** | AI budget (per-task model chains, quota from headers, viewer-gated commentary), win predictor and projection, run-race worm, `/status` page, judging guide, axe audit at 0 violations, CSP and login throttle, bounded replay window, CI | ✅ |
+| **v0.7 Match feel** | Milestones (fifties, stands, 3-fors, team totals) in commentary, LLM facts, a banner and screen-reader announcements. Listen (radio-style spoken commentary). Hindi and Hinglish Ask. Leaderboard This match / All time and your own rank. Share. The last match's result summary carried into the next match. End-to-end CI job (contract, 50 clients, axe, offline). Soak test 8×100 clients | ✅ |
 | **v1.0 Ship** | README (setup, architecture, decisions, walkthrough answers, test evidence), final polish, submission | 🟡 docs done; live URL pending deploy |
 
 ## 16. Hosting decision
