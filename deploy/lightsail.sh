@@ -137,7 +137,8 @@ case "${1:-all}" in
   provision) provision ;;
   deploy) deploy ;;
   ssh) shift; ssh_ "$@" ;;
+  cleanup) ssh_ "cd ~/krik && sudo docker compose -p krik -f docker-compose.prod.yml exec -T postgres psql -U krik -d krik -c \"DELETE FROM users WHERE email ~ '^ct2?-.*@example\\.com\$' OR email ~ '^shot[0-9]+@test\\.dev\$' OR email ~ '^lt-.*@example\\.com\$';\"" ;;
   logs) ssh_ 'cd ~/krik && sudo docker compose -p krik -f docker-compose.prod.yml logs --tail=100 -f api1 api2 caddy' ;;
   ip) ip ;;
-  *) echo "usage: $0 [all|provision|deploy|ssh|logs|ip]" >&2; exit 2 ;;
+  *) echo "usage: $0 [all|provision|deploy|ssh|logs|ip|cleanup]" >&2; exit 2 ;;
 esac

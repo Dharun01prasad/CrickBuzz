@@ -109,7 +109,7 @@ export function PredictPanel({
             {open ? (
               <p className="mt-1 text-sm text-dim">
                 How many runs will <span className="text-chalk">{battingTeam?.short}</span> score in{' '}
-                <span className="num text-chalk">
+                <span className="num whitespace-nowrap text-chalk">
                   over {open.over + 1}
                   {open.innings !== inn.number ? ' of the chase' : ''}
                 </span>
