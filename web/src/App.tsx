@@ -114,7 +114,7 @@ export default function App() {
   const predict = score ? (
     <div className="space-y-4">
       <PredictPanel matchId={matchId} score={score} version={s.predictionsVersion} results={s.overResults} intervalMs={sim?.intervalMs ?? 2500} />
-      <Leaderboard entries={s.leaderboard} meId={user?.id} />
+      <Leaderboard entries={s.leaderboard} meId={user?.id} matchId={matchId} cycle={score.meta.cycle} />
     </div>
   ) : null;
 

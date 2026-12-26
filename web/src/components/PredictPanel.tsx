@@ -211,35 +211,93 @@ export function PredictPanel({
   );
 }
 
-export function Leaderboard({ entries, meId }: { entries: LeaderboardEntry[]; meId?: string }) {
+type Scope = 'cycle' | 'all';
+type Board = { scope: Scope; entries: LeaderboardEntry[]; me: { rank: number; points: number } | null };
+
+export function Leaderboard({ entries, meId, matchId, cycle }: { entries: LeaderboardEntry[]; meId?: string; matchId: string; cycle: number }) {
+  const [scope, setScope] = useState<Scope>('all');
+  const [board, setBoard] = useState<Board | null>(null);
+
+  // The all-time list arrives live over the socket. This match's list, and your own rank, come from
+  // REST: refetched whenever the live list changes (an over was scored) or a new match starts.
+  useEffect(() => {
+    let alive = true;
+    api<{ leaderboard: LeaderboardEntry[]; me: Board['me'] }>(`/api/matches/${matchId}/leaderboard?scope=${scope}&limit=50`)
+      .then((r) => alive && setBoard({ scope, entries: r.leaderboard, me: r.me }))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [matchId, scope, cycle, entries, meId]);
+
+  const list = scope === 'all' ? entries : board?.scope === 'cycle' ? board.entries : [];
+  const mineInList = meId ? list.find((e) => e.userId === meId) : undefined;
+  const me = mineInList ? { rank: mineInList.rank, points: mineInList.points } : scope === 'all' && board?.scope === 'all' ? board.me : null;
+  const top = list.slice(0, 10);
+  const showMe = meId && me && !top.some((e) => e.userId === meId);
+
   return (
     <section aria-labelledby="lb-heading" className="card p-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h2 id="lb-heading" className="label flex items-center gap-2 !text-chalk">
           <Trophy className="h-3.5 w-3.5 text-lime" aria-hidden="true" /> Leaderboard
         </h2>
-        <span className="label !text-[10px]">All matches</span>
+        <div className="flex rounded-full border border-line p-0.5" role="group" aria-label="Leaderboard scope">
+          {(
+            [
+              ['cycle', 'This match'],
+              ['all', 'All time'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={scope === id}
+              onClick={() => setScope(id)}
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${scope === id ? 'bg-turf-3 text-chalk' : 'text-dim hover:text-chalk'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
-      {entries.length === 0 ? (
-        <p className="mt-4 text-sm text-dim">No points on the board yet. Call the next over to get on it.</p>
+      {top.length === 0 ? (
+        <p className="mt-4 text-sm text-dim">
+          {scope === 'cycle' ? 'Nobody has called an over in this match yet. Be the first.' : 'No points on the board yet. Call the next over to get on it.'}
+        </p>
       ) : (
         <ol className="mt-3 space-y-1">
-          {entries.slice(0, 10).map((e) => (
-            <li key={e.userId} className={`flex items-center gap-3 rounded-lg px-2 py-1.5 ${e.userId === meId ? 'bg-lime/10 ring-1 ring-lime/40' : ''}`}>
-              <span className={`num w-6 text-center ${e.rank <= 3 ? 'text-lime' : 'text-dim'}`}>{e.rank}</span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-turf-3 text-[11px] font-semibold text-dim" aria-hidden="true">
-                {initials(e.name)}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-sm">
-                {e.name}
-                {e.userId === meId && <span className="ml-1 text-xs text-lime">(you)</span>}
-              </span>
-              <span className="hidden text-xs text-faint sm:inline">{e.exact} exact</span>
-              <span className="num w-12 text-right">{e.points}</span>
-            </li>
+          {top.map((e) => (
+            <Row key={e.userId} e={e} me={e.userId === meId} />
           ))}
+          {showMe && (
+            <li className="flex items-center gap-3 rounded-lg bg-lime/10 px-2 py-1.5 ring-1 ring-lime/40">
+              <span className="num w-6 text-center text-dim">{me.rank}</span>
+              <span className="min-w-0 flex-1 truncate text-sm">
+                You <span className="text-xs text-dim">· keep calling overs to climb</span>
+              </span>
+              <span className="num w-12 text-right">{me.points}</span>
+            </li>
+          )}
         </ol>
       )}
     </section>
+  );
+}
+
+function Row({ e, me }: { e: LeaderboardEntry; me: boolean }) {
+  return (
+    <li className={`flex items-center gap-3 rounded-lg px-2 py-1.5 ${me ? 'bg-lime/10 ring-1 ring-lime/40' : ''}`}>
+      <span className={`num w-6 text-center ${e.rank <= 3 ? 'text-lime' : 'text-dim'}`}>{e.rank}</span>
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-turf-3 text-[11px] font-semibold text-dim" aria-hidden="true">
+        {initials(e.name)}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-sm">
+        {e.name}
+        {me && <span className="ml-1 text-xs text-lime">(you)</span>}
+      </span>
+      <span className="hidden text-xs text-faint sm:inline">{e.exact} exact</span>
+      <span className="num w-12 text-right">{e.points}</span>
+    </li>
   );
 }
