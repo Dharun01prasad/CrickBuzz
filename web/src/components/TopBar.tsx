@@ -15,7 +15,7 @@ export function TopBar({ conn, extra }: { conn: ConnState; extra?: React.ReactNo
   const { user, requireAuth, logout } = useAuth();
   const c = CONN[conn];
   return (
-    <header className="sticky top-0 z-30 border-b border-line/80 bg-pitch/85 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-line/80 bg-pitch/95">
       <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-3 px-4">
         <a href="/" className="flex items-center gap-2" aria-label="Krikbuzz Live home">
           <svg viewBox="0 0 64 64" className="h-7 w-7" aria-hidden="true">

@@ -71,7 +71,7 @@ export function StatusPage() {
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-20 border-b border-line bg-pitch/90 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-line bg-pitch/95">
         <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4">
           <a href="/" className="btn btn-ghost !px-2" aria-label="Back to the match">
             <ArrowLeft size={18} aria-hidden="true" />

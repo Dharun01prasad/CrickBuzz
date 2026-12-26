@@ -176,9 +176,9 @@
     border-color: var(--color-lime);
   }
   .skeleton {
-    background: linear-gradient(90deg, var(--color-turf-2) 0%, var(--color-turf-3) 50%, var(--color-turf-2) 100%);
-    background-size: 200% 100%;
-    animation: shimmer 1.4s linear infinite;
+    /* Opacity runs on the compositor; an animated background-position repaints every frame. */
+    background: var(--color-turf-3);
+    animation: shimmer 1.4s ease-in-out infinite;
     border-radius: 8px;
   }
   .scroll-thin {
@@ -199,6 +199,6 @@
 }
 
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
 }

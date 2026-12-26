@@ -213,7 +213,7 @@ export default function App() {
               </>
             )}
           </main>
-          <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-pitch/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md" aria-label="Sections">
+          <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-pitch pb-[env(safe-area-inset-bottom)]" aria-label="Sections">
             <ul className="mx-auto grid max-w-2xl grid-cols-5">
               {(
                 [
