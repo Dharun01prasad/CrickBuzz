@@ -236,7 +236,7 @@ export class CommentaryWorker {
       const facts = describe(b, notes);
       const c = await this.llm.complete({ task: 'commentary', system: SYSTEM, user: facts, maxTokens: 60, temperature: 0.9, timeoutMs: this.timeoutMs });
       const line = c?.text.split('\n')[0].replace(/^["']|["']$/g, '').trim();
-      if (line && line.length > 8 && line.length < 220 && numbersOk(line, facts)) return { seq: b.seq, text: line, source: 'llm' };
+      if (line && line.length > 8 && line.length < 220 && numbersOk(line, facts)) return { seq: b.seq, text: withMilestones(line, notes), source: 'llm' };
     }
     return { seq: b.seq, text: templateCommentary(b, notes), source: 'template' };
   }
@@ -257,6 +257,15 @@ function describe(b: Ball, notes: string[] = []): string {
   if (b.score.target) parts.push(`Target ${b.score.target}`);
   for (const n of notes) parts.push(`Milestone (mention it): ${n}`);
   return parts.join('\n');
+}
+
+/** The LLM was asked to mention any milestone; if its line skipped one (its number is missing), append the note. */
+export function withMilestones(line: string, notes: string[]): string {
+  const missing = notes.filter((n) => {
+    const mark = n.match(/\d+/)?.[0];
+    return mark ? !new RegExp(`\\b${mark}\\b`).test(line) : !line.includes(n);
+  });
+  return missing.length ? `${line} ${missing.join(' ')}` : line;
 }
 
 /** Commentary may only mention numbers present in the ball facts. */

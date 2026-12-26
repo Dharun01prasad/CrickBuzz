@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TEAM_POOL, type CycleMeta, type MatchScore, createScore, milestonesFor } from '@krik/shared';
 import { ask, REFUSAL } from '../src/ai/ask.js';
-import { templateCommentary } from '../src/ai/commentary.js';
+import { templateCommentary, withMilestones } from '../src/ai/commentary.js';
 import { buildFacts, factNumbers, ungroundedNumbers } from '../src/ai/facts.js';
 import { Llm } from '../src/ai/llm.js';
 import { templateSummary } from '../src/ai/summary.js';
@@ -129,6 +129,12 @@ describe('templates', () => {
       score = next.status === 'complete' ? createScore({ ...long, cycle: long.cycle + i }) : next;
     }
     expect(found).toBeGreaterThan(0);
+  });
+  it('keeps a milestone the LLM line left out', () => {
+    const note = "That's 50 for Desai, off 31 balls.";
+    expect(withMilestones('Desai lifts it over long-on for six!', [note])).toBe(`Desai lifts it over long-on for six! ${note}`);
+    expect(withMilestones('Six, and that brings up 50 for Desai!', [note])).toBe('Six, and that brings up 50 for Desai!');
+    expect(withMilestones('Dot ball.', [])).toBe('Dot ball.');
   });
   it('innings summary has three highlights', () => {
     const sum = templateSummary(s, 1);

@@ -266,7 +266,7 @@ Not a problem: **LLM cost**. Commentary is at most one call per ball, never per 
 ## Testing
 
 ```bash
-npm test                                   # 24 unit (reducer, win predictor, milestones) + 52 integration/unit (API, WS, predictions, chat, AI, LLM budget, hardening)
+npm test                                   # 24 unit (reducer, win predictor, milestones) + 53 integration/unit (API, WS, predictions, chat, AI, LLM budget, hardening)
 npm run typecheck                          # shared, server, web
 npm run contract -- https://<live-url>     # 13 contract checks against any deployment
 npm run loadtest -- https://<live-url> 50 30   # N clients, latency, completeness, reconnect replay
