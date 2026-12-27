@@ -156,7 +156,7 @@ Any ball is either in the query result (inserted before step 3) or in the queue 
 
 Fan-out is cheap: each message is `JSON.stringify`'d once and the same string is written to every socket. Slow consumers (over 4 MB buffered) are dropped and resume via `since`. Heartbeat pings run every 25 s.
 
-**On the live server (Lightsail, Mumbai):** contract 13/13; 50 clients with 0 missed deliveries and p95 269 ms measured from outside India's network edge (0 over 1 s); 25/25 clients replayed in order after a forced disconnect; axe 0 serious or critical; offline scorecard served by the service worker. The whole stack used about 170 MB.
+**On the live server (Lightsail, Mumbai), 27 Dec:** features 22/22 through the real UI (sign-up, predict and scoring, chat with 422 and 429, Ask in English and Hindi, voice Ask, read-aloud, Listen, share, scorecard, status page, every mobile tab, admin controls, and a wicket push notification delivered through Chrome's push service); contract 13/13; 50 clients with 0 missed deliveries and p95 282 ms measured from outside India's network edge (0 over 1 s); 25/25 clients replayed in order after a forced disconnect; axe 0 serious or critical; offline scorecard served by the service worker. The whole stack used about 170 MB.
 
 **Measured:** 100 clients through Caddy across 2 instances had 0 missed deliveries, p95 latency **102 ms**, and 50/50 clients replayed in order after a forced disconnect (`npm run loadtest`). A soak of 8 back-to-back rounds (100 clients × 60 s each) on the 512 MB-limited stack passed every round, with p95 between 54 and 99 ms and API memory flat at about 50 MB per instance.
 
@@ -270,13 +270,15 @@ Not a problem: **LLM cost**. Commentary is at most one call per ball, never per 
 ## Testing
 
 ```bash
-npm test                                   # 24 unit (reducer, win predictor, milestones) + 53 integration/unit (API, WS, predictions, chat, AI, LLM budget, hardening)
+npm test                                   # 24 unit (reducer, win predictor, milestones) + 54 integration/unit (API, WS, predictions, chat, AI, LLM budget, hardening)
 npm run typecheck                          # shared, server, web
 npm run contract -- https://<live-url>     # 13 contract checks against any deployment
 npm run loadtest -- https://<live-url> 50 30   # N clients, latency, completeness, reconnect replay
 npm run a11y -- <url>                      # axe-core audit of 8 views at mobile + desktop sizes (0 violations)
 npm run offline-check -- <url>             # PWA: load, go offline, reload, assert the cached scorecard renders
-node scripts/shots.mjs <url> <outDir>      # mobile + desktop screenshots
+BASE_URL=<url> CHROME=1 node scripts/features.mjs   # every feature through the real UI (22 checks), incl. a real wicket push via Chrome
+node scripts/view.mjs <url> <outDir>       # read-only screenshots of every screen
+node scripts/shots.mjs <url> <outDir>      # mobile + desktop screenshots (signs in, posts to chat)
 ```
 
 GitHub Actions runs on every push:
