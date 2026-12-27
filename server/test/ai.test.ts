@@ -97,6 +97,9 @@ describe('ask the match', () => {
     expect(r).toMatchObject({ source: 'ai', intent: 'llm' });
     // If the model declines, the shortcut is still better than a refusal.
     expect((await ask(s, q, fake({ answerable: false }))).source).toBe('data');
+    // A decline that explains itself beats a keyword answer, unless the explanation invents numbers.
+    expect(await ask(s, q, fake({ answerable: false, answer: 'Only the openers have batted so far.' }))).toMatchObject({ source: 'refusal', intent: 'llm_declined' });
+    expect((await ask(s, q, fake({ answerable: false, answer: 'They need 9999 more.' }))).source).toBe('data');
     // Without a model, the shortcut answers as before.
     expect((await ask(s, q, offline)).source).toBe('data');
   });

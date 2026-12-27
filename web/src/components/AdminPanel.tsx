@@ -22,7 +22,7 @@ export function AdminPanel({ matchId, sim }: { matchId: string; sim: { running: 
   return (
     <section aria-labelledby="admin-heading" className="card border-lime/30 p-4">
       <div className="flex items-center justify-between">
-        <h2 id="admin-heading" className="label !text-lime">
+        <h2 id="admin-heading" className="title">
           Match control
         </h2>
         <span className="font-mono text-[11px] text-dim">
