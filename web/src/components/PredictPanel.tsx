@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock, Trophy } from 'lucide-react';
 import { BUCKETS, currentInnings, predictionOpenFor, type Bucket, type LeaderboardEntry, type MatchScore } from '@krik/shared';
 import { api, ApiError } from '../lib/api';
@@ -16,6 +16,10 @@ interface Prediction {
   points: number | null;
   actualRuns: number | null;
 }
+
+// Last predictions seen per match and user. It lives outside the component so a call scored while
+// you were on the Chat or Ask tab is still celebrated when you come back.
+const lastSeen = new Map<string, Prediction[]>();
 
 export function PredictPanel({
   matchId,
@@ -35,7 +39,6 @@ export function PredictPanel({
   const [mine, setMine] = useState<Prediction[] | null>(null);
   const [busy, setBusy] = useState<Bucket | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const prevMine = useRef<Prediction[] | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -46,7 +49,8 @@ export function PredictPanel({
     api<{ predictions: Prediction[] }>(`/api/matches/${matchId}/predictions/me`, { signal: ctl.signal })
       .then((r) => {
         // Celebrate calls that were just scored (pending before, points now).
-        const before = new Map((prevMine.current ?? []).map((p) => [`${p.cycle}:${p.innings}:${p.over}`, p.points]));
+        const seenKey = `${matchId}:${user.id}`;
+        const before = new Map((lastSeen.get(seenKey) ?? []).map((p) => [`${p.cycle}:${p.innings}:${p.over}`, p.points]));
         for (const p of r.predictions) {
           const key = `${p.cycle}:${p.innings}:${p.over}`;
           if (before.has(key) && before.get(key) === null && p.points !== null) {
@@ -56,7 +60,7 @@ export function PredictPanel({
             else toast(`Over ${p.over + 1} went ${p.actualRuns}. No points this time`, 'info');
           }
         }
-        prevMine.current = r.predictions;
+        lastSeen.set(seenKey, r.predictions);
         setMine(r.predictions);
         setLoadError(null);
       })
@@ -83,6 +87,8 @@ export function PredictPanel({
     try {
       const r = await api<{ prediction: Prediction }>(`/api/matches/${matchId}/predictions`, { body: { innings: open.innings, over: open.over, bucket } });
       setMine((m) => [...(m ?? []), r.prediction]);
+      const seenKey = `${matchId}:${user.id}`;
+      lastSeen.set(seenKey, [...(lastSeen.get(seenKey) ?? []), r.prediction]);
       toast(`Locked in: over ${open.over + 1} goes ${BUCKET_COPY[bucket].sub}`, 'good');
     } catch (e) {
       const err = e as ApiError;
