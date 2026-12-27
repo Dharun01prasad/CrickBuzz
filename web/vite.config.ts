@@ -18,8 +18,8 @@ export default defineConfig({
         name: 'Krikbuzz Live',
         short_name: 'Krikbuzz',
         description: 'Ball-by-ball cricket with predictions, fan chat and an AI that answers from the match data.',
-        theme_color: '#0A0D0B',
-        background_color: '#0A0D0B',
+        theme_color: '#F3EFE6',
+        background_color: '#F3EFE6',
         display: 'standalone',
         start_url: '/',
         icons: [
@@ -33,9 +33,10 @@ export default defineConfig({
   ],
   server: {
     port: 5173,
+    // API_TARGET=https://your-server previews the UI against a deployed backend.
     proxy: {
-      '/api': 'http://localhost:8080',
-      '/ws': { target: 'ws://localhost:8080', ws: true },
+      '/api': { target: process.env.API_TARGET ?? 'http://localhost:8080', changeOrigin: true },
+      '/ws': { target: (process.env.API_TARGET ?? 'http://localhost:8080').replace(/^http/, 'ws'), ws: true, changeOrigin: true },
     },
   },
   build: { target: 'es2022', sourcemap: true },

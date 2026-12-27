@@ -77,7 +77,7 @@ export function ChatPanel({ matchId, messages, compact = false }: { matchId: str
   return (
     <section aria-labelledby="chat-heading" className={`card flex flex-col ${compact ? 'h-[calc(100dvh-220px)] min-h-[380px]' : 'h-[calc(100dvh-190px)] min-h-[420px] lg:h-[560px]'}`}>
       <header className="flex items-center justify-between border-b border-line px-4 py-3">
-        <h2 id="chat-heading" className="label !text-chalk">
+        <h2 id="chat-heading" className="title">
           Fan chat
         </h2>
         <span className="flex items-center gap-1 text-[11px] text-faint">
@@ -105,8 +105,8 @@ export function ChatPanel({ matchId, messages, compact = false }: { matchId: str
           row.kind === 'msg' ? (
             <li key={row.m.id} className="flex gap-2.5">
               <span
-                className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-pitch"
-                style={{ background: `oklch(0.82 0.12 ${hue(row.m.user.id)})` }}
+                className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-chalk"
+                style={{ background: `oklch(0.86 0.07 ${hue(row.m.user.id)})` }}
                 aria-hidden="true"
               >
                 {initials(row.m.user.name)}
@@ -123,7 +123,7 @@ export function ChatPanel({ matchId, messages, compact = false }: { matchId: str
             </li>
           ) : (
             <li key={row.r.id} className={`rounded-lg border px-3 py-2 text-sm ${row.r.kind === 'blocked' ? 'border-out/40 bg-out/10' : 'border-extra/40 bg-extra/10'}`} role="alert">
-              <p className={`font-semibold ${row.r.kind === 'blocked' ? 'text-[#ffb4b4]' : 'text-extra'}`}>
+              <p className={`font-semibold ${row.r.kind === 'blocked' ? 'text-out' : 'text-extra'}`}>
                 {row.r.kind === 'blocked' ? 'Not sent: blocked by moderation' : row.r.kind === 'slow' ? 'Not sent: slow down' : 'Not sent'}
               </p>
               <p className="mt-0.5 text-dim">{row.r.reason}</p>
@@ -139,7 +139,7 @@ export function ChatPanel({ matchId, messages, compact = false }: { matchId: str
                 <button
                   key={q}
                   type="button"
-                  className="shrink-0 rounded-full border border-line bg-turf-2 px-2.5 py-1 text-xs text-dim hover:border-line-strong hover:text-chalk disabled:opacity-40"
+                  className="shrink-0 rounded border border-line bg-turf-2 px-2.5 py-1 text-xs text-dim hover:border-line-strong hover:text-chalk disabled:opacity-40"
                   disabled={sending || left <= 0}
                   onClick={() => void send(q, false)}
                 >

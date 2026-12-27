@@ -140,7 +140,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
   return (
     <section aria-labelledby="ask-heading" className="card flex flex-col">
       <header className="flex items-center justify-between border-b border-line px-4 py-3">
-        <h2 id="ask-heading" className="label !text-chalk">
+        <h2 id="ask-heading" className="title">
           Ask the match
         </h2>
         {canSpeak && (
@@ -165,7 +165,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
             <p className="text-sm text-dim">Ask about this match, in English or <span lang="hi">हिंदी</span>: scores, players, partnerships, the chase. Answers come from the live data, and the AI won't make up a number.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-line-strong px-3 py-1.5 text-[13px] text-chalk hover:border-lime/60 hover:bg-turf-2" lang={langOf(s)}>
+                <button key={s} type="button" onClick={() => ask(s)} className="rounded border border-line-strong bg-turf px-3 py-1.5 text-[13px] text-chalk hover:border-lime/60 hover:bg-turf-2" lang={langOf(s)}>
                   {s}
                 </button>
               ))}
@@ -176,7 +176,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
           const src = t.source ? SOURCE[t.source] : null;
           return (
             <div key={t.id} className="space-y-2">
-              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-turf-3 px-3.5 py-2 text-[15px]" lang={langOf(t.q)}>{t.q}</p>
+              <p className="ml-auto w-fit max-w-[85%] rounded-md bg-turf-3 px-3.5 py-2 text-[15px]" lang={langOf(t.q)}>{t.q}</p>
               {t.a ? (
                 <div className="max-w-[92%]">
                   <p className="text-[15px] leading-relaxed" lang={langOf(t.a)}>{t.a}</p>
@@ -250,7 +250,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
                 lang={lang}
                 aria-pressed={voiceLang === id}
                 onClick={() => pickVoiceLang(id)}
-                className={`rounded-full border px-2 py-0.5 ${voiceLang === id ? 'border-lime/50 bg-lime/10 text-lime' : 'border-line hover:text-chalk'}`}
+                className={`rounded border px-2 py-0.5 ${voiceLang === id ? 'border-lime/50 bg-lime/10 text-lime' : 'border-line hover:text-chalk'}`}
               >
                 {label}
               </button>

@@ -104,8 +104,8 @@ export function Feed({
               className="[contain-intrinsic-size:auto_240px] [content-visibility:auto]"
             >
               {g.complete && (
-                <div className="flex items-center justify-between gap-3 bg-turf-2/60 px-4 py-2">
-                  <span className="label !text-chalk">
+                <div className="flex items-center justify-between gap-3 border-y border-line bg-turf-2/60 px-4 py-2">
+                  <span className="font-serif text-[15px] font-semibold italic">
                     End of over {g.over + 1}
                   </span>
                   <span className="num text-sm">
@@ -193,7 +193,7 @@ const BallRow = memo(function BallRow({
             {b.commentary}
             {b.commentaryAi && (
               <span
-                className="ml-1.5 inline-block translate-y-[-1px] rounded-sm border border-lime/30 px-1 align-middle font-mono text-[9px] font-semibold uppercase tracking-wider text-lime/80"
+                className="ml-1.5 inline-block translate-y-[-1px] rounded-sm border border-lime/30 px-1 align-middle font-mono text-[9px] font-semibold uppercase tracking-wider text-lime"
                 title="Written live by the AI commentator"
               >
                 AI

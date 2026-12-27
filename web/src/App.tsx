@@ -124,7 +124,7 @@ export default function App() {
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-lime focus:px-3 focus:py-2 focus:text-pitch">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-chalk focus:px-3 focus:py-2 focus:text-turf">
         Skip to match
       </a>
       <TopBar conn={s.conn} extra={<AlertsButton matchId={matchId} />} />
@@ -163,7 +163,7 @@ export default function App() {
             </div>
           </div>
           <aside className="space-y-4 self-start lg:sticky lg:top-[72px]" aria-label="Play and chat">
-            <div className="card p-1">
+            <div>
               <Tabs
                 value={rtab}
                 onChange={(v) => setRtab(v as RightTab)}
@@ -191,7 +191,7 @@ export default function App() {
                 {latestSummary && <SummaryCard s={latestSummary} score={score} />}
                 <div className="card overflow-hidden">
                   <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-                    <h2 className="label !text-chalk">Commentary</h2>
+                    <h2 className="title">Commentary</h2>
                     <ListenButton balls={s.balls} score={score} />
                   </div>
                   <Feed balls={s.balls} score={score} loading={s.loading} />
@@ -213,7 +213,7 @@ export default function App() {
               </>
             )}
           </main>
-          <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-pitch pb-[env(safe-area-inset-bottom)]" aria-label="Sections">
+          <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-chalk/80 bg-pitch pb-[env(safe-area-inset-bottom)]" aria-label="Sections">
             <ul className="mx-auto grid max-w-2xl grid-cols-5">
               {(
                 [
@@ -232,7 +232,7 @@ export default function App() {
                       window.scrollTo({ top: 0 });
                     }}
                     aria-current={mtab === id ? 'page' : undefined}
-                    className={`flex w-full flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${mtab === id ? 'text-lime' : 'text-dim'}`}
+                    className={`flex w-full flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${mtab === id ? 'text-chalk' : 'text-faint'}`}
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />
                     {label}
@@ -249,8 +249,9 @@ export default function App() {
 }
 
 function Tabs({ value, onChange, items, pill, extra }: { value: string; onChange: (v: string) => void; items: Array<{ id: string; label: string }>; pill?: boolean; extra?: ReactNode }) {
+  // pill: the sidebar's section switch, set as large serif words over a rule.
   const list = (
-    <div role="tablist" className={pill ? 'grid grid-cols-3 gap-1' : 'flex'}>
+    <div role="tablist" className={pill ? 'flex gap-6' : 'flex'}>
       {items.map((it) => (
         <button
           key={it.id}
@@ -260,17 +261,17 @@ function Tabs({ value, onChange, items, pill, extra }: { value: string; onChange
           onClick={() => onChange(it.id)}
           className={
             pill
-              ? `rounded-[10px] py-2 text-sm font-semibold transition-colors ${value === it.id ? 'bg-lime text-pitch' : 'text-dim hover:text-chalk'}`
+              ? `relative pb-2.5 pt-1 font-serif text-[22px] font-semibold leading-none transition-colors ${value === it.id ? 'text-chalk' : 'text-faint hover:text-chalk'}`
               : `relative px-3 py-3 text-sm font-semibold ${value === it.id ? 'text-chalk' : 'text-dim hover:text-chalk'}`
           }
         >
           {it.label}
-          {!pill && value === it.id && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-lime" aria-hidden="true" />}
+          {value === it.id && <span className={`absolute -bottom-px h-[3px] bg-chalk ${pill ? 'inset-x-0' : 'inset-x-3'}`} aria-hidden="true" />}
         </button>
       ))}
     </div>
   );
-  if (pill) return list;
+  if (pill) return <div className="border-b border-chalk/80 px-1">{list}</div>;
   return (
     <div className="flex items-center justify-between gap-2 border-b border-line px-2 pr-4">
       {list}

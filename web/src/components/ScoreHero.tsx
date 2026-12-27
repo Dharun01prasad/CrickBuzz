@@ -76,12 +76,12 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             {live ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-live/15 px-2 py-0.5">
+              <span className="inline-flex items-center gap-1.5 rounded-sm bg-live/10 px-2 py-0.5">
                 <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-live" aria-hidden="true" />
-                <span className="label !text-[10px] !text-[#ff8a8a]">Live</span>
+                <span className="label !text-[10px] !text-live">Live</span>
               </span>
             ) : (
-              <span className="label rounded-full bg-turf-3 px-2 py-0.5 !text-[10px]">Result</span>
+              <span className="label rounded-sm bg-turf-3 px-2 py-0.5 !text-[10px]">Result</span>
             )}
             <span className="label truncate">
               Match {score.meta.cycle} · {score.meta.formatOvers} overs
@@ -109,13 +109,13 @@ export function ScoreHero({ score, store, viewers }: { score: MatchScore; store:
               <TeamMark team={batting} />
               <span className="truncate text-sm text-dim">{batting.name}</span>
             </div>
-            <div className="mt-1 flex items-baseline gap-3" aria-hidden="true">
+            <div className="mt-3 flex items-baseline gap-3" aria-hidden="true">
               <span className="num-xl text-[68px] sm:text-[84px]">
                 {snap.runs}
                 <span className="text-dim">/</span>
                 {snap.wickets}
               </span>
-              <span className="num text-xl text-dim sm:text-2xl">({snap.overs})</span>
+              <span className="font-serif text-xl font-medium text-dim sm:text-2xl" style={{ fontFeatureSettings: "'lnum' 1" }}>({snap.overs} ov)</span>
             </div>
           </div>
         </div>

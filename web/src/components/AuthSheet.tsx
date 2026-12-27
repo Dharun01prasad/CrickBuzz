@@ -42,12 +42,12 @@ export function AuthSheet() {
       onClose={closeSheet}
       onClick={(e) => e.target === ref.current && closeSheet()}
       aria-labelledby="auth-title"
-      className="m-auto w-[min(420px,calc(100vw-24px))] rounded-2xl border border-line-strong bg-turf p-0 text-chalk shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[min(420px,calc(100vw-24px))] rounded-lg border border-line-strong bg-turf p-0 text-chalk shadow-2xl backdrop:bg-chalk/45"
     >
       <form onSubmit={submit} className="p-5">
         <div className="flex items-start justify-between">
           <div>
-            <h2 id="auth-title" className="num text-2xl">
+            <h2 id="auth-title" className="title !text-[26px]">
               {mode === 'signup' ? 'Join the crowd' : 'Welcome back'}
             </h2>
             <p className="mt-1 text-sm text-dim">{sheet.reason ?? 'Predict overs, chat with fans, ask the match.'}</p>
@@ -76,7 +76,7 @@ export function AuthSheet() {
         </div>
 
         {error && (
-          <p className="mt-3 rounded-lg border border-out/40 bg-out/10 px-3 py-2 text-sm text-[#ffb4b4]" role="alert">
+          <p className="mt-3 rounded-lg border border-out/40 bg-out/10 px-3 py-2 text-sm text-out" role="alert">
             {error}
           </p>
         )}

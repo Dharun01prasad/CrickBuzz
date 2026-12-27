@@ -40,7 +40,7 @@ export function StatusPage() {
 
   useEffect(() => {
     alive.current = true;
-    document.title = 'System status · krikbuzz.live';
+    document.title = 'System status · Krikbuzz Live';
     const tick = async () => {
       const t0 = performance.now();
       try {
@@ -76,7 +76,7 @@ export function StatusPage() {
           <a href="/" className="btn btn-ghost !px-2" aria-label="Back to the match">
             <ArrowLeft size={18} aria-hidden="true" />
           </a>
-          <h1 className="whitespace-nowrap text-[17px] font-extrabold tracking-tight" style={{ fontVariationSettings: "'wdth' 112" }}>
+          <h1 className="whitespace-nowrap font-serif text-[22px] font-bold leading-none">
             System status
           </h1>
           <span className="ml-auto label truncate text-right">{error ? <span className="text-out">{error}</span> : <><span className="hidden sm:inline">Polling </span>every 1.2 s</>}</span>
@@ -87,7 +87,7 @@ export function StatusPage() {
         <section aria-labelledby="inst-h" className="card p-4 sm:p-5">
           <div className="mb-3 flex items-center gap-2">
             <Cpu size={16} className="text-lime" aria-hidden="true" />
-            <h2 id="inst-h" className="label !text-chalk">
+            <h2 id="inst-h" className="title">
               API instances behind the load balancer
             </h2>
           </div>
@@ -96,10 +96,10 @@ export function StatusPage() {
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
               {list.map((s) => (
-                <li key={s.instance} className="rounded-xl border border-line bg-turf-2 p-4">
+                <li key={s.instance} className="rounded-md border border-line bg-turf-2 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="num text-xl">{s.instance}</span>
-                    <span className={`label rounded-full px-2 py-0.5 !text-[10px] ${s.leader ? 'bg-lime/15 !text-lime' : 'bg-turf-3'}`}>{s.leader ? 'Leader' : 'Follower'}</span>
+                    <span className={`label rounded-sm px-2 py-0.5 !text-[10px] ${s.leader ? 'bg-lime/15 !text-lime' : 'bg-turf-3'}`}>{s.leader ? 'Leader' : 'Follower'}</span>
                   </div>
                   <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
                     <Fact k="Sockets" v={String(s.sockets)} />
@@ -123,7 +123,7 @@ export function StatusPage() {
           <section aria-labelledby="feed-h" className="card p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2">
               <Radio size={16} className="text-lime" aria-hidden="true" />
-              <h2 id="feed-h" className="label !text-chalk">
+              <h2 id="feed-h" className="title">
                 Live feed
               </h2>
             </div>
@@ -138,7 +138,7 @@ export function StatusPage() {
           <section aria-labelledby="llm-h" className="card p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2">
               <Sparkles size={16} className="text-lime" aria-hidden="true" />
-              <h2 id="llm-h" className="label !text-chalk">
+              <h2 id="llm-h" className="title">
                 AI calls {leader ? `(${leader.instance})` : ''}
               </h2>
             </div>
@@ -157,7 +157,7 @@ export function StatusPage() {
         <section aria-labelledby="budget-h" className="card overflow-hidden">
           <div className="flex items-center gap-2 border-b border-line px-4 py-3 sm:px-5">
             <Database size={16} className="text-lime" aria-hidden="true" />
-            <h2 id="budget-h" className="label !text-chalk">
+            <h2 id="budget-h" className="title">
               Model quota (free tier, per model per day)
             </h2>
           </div>

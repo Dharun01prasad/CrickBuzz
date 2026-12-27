@@ -1,38 +1,42 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/jetbrains-mono/wght.css';
+@import '@fontsource-variable/newsreader/opsz.css';
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------
-   Krikbuzz Live: "floodlit night match"
-   Near-black pitch, chalk numerals, one floodlight-lime signal colour.
-   Archivo's width axis does the heavy lifting: condensed for numbers,
-   expanded small caps for labels, normal for reading.
+   Krikbuzz Live: "the scorer's book"
+   Warm paper, ink, hairline rules. A newspaper serif for headings and
+   the big score; condensed Archivo for figures in tables. Outfield
+   green marks the things you can act on, ball-red marks live and out.
+   Token names predate the theme (pitch = page, chalk = ink, lime =
+   accent) so every component picks the palette up without renames.
 ------------------------------------------------------------------- */
 
 @theme {
   --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-  --color-pitch: #0a0d0b;
-  --color-turf: #101512;
-  --color-turf-2: #161d19;
-  --color-turf-3: #1d2621;
-  --color-line: #26312b;
-  --color-line-strong: #34423a;
-  --color-chalk: #eef2ec;
-  --color-dim: #9aa59d;
-  --color-faint: #8a958d; /* >= 4.5:1 on every surface */
+  --color-pitch: #f3efe6;
+  --color-turf: #fbf9f4;
+  --color-turf-2: #ede7da;
+  --color-turf-3: #e3dccb;
+  --color-line: #dcd3c1;
+  --color-line-strong: #bfb39c;
+  --color-chalk: #191814;
+  --color-dim: #545047;
+  --color-faint: #615c53; /* >= 4.5:1 on every surface */
 
-  --color-lime: #c8f43c;
-  --color-lime-deep: #9bc41a;
-  --color-four: #4c8dff;
-  --color-six: #c8f43c;
-  --color-out: #ff4d4d;
-  --color-extra: #f5b83d;
-  --color-live: #ff5c5c;
+  --color-lime: #1c6641;
+  --color-lime-deep: #134a2f;
+  --color-four: #1d4fbd;
+  --color-six: #1c6641;
+  --color-out: #b8281d;
+  --color-extra: #875500;
+  --color-live: #b8281d;
 
-  --radius-card: 14px;
-  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  --radius-card: 6px;
+  --shadow-lift: 0 1px 0 rgb(25 24 20 / 0.04);
 
   --animate-pop: pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
   --animate-rise: rise 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -65,20 +69,18 @@
     font-variation-settings: 'wdth' 100;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
-    color-scheme: dark;
+    color-scheme: light;
   }
   body {
     min-height: 100dvh;
-    background:
-      radial-gradient(1200px 420px at 50% -260px, rgb(200 244 60 / 0.07), transparent 70%),
-      var(--color-pitch);
+    background: var(--color-pitch);
   }
   ::selection {
     background: var(--color-lime);
-    color: var(--color-pitch);
+    color: var(--color-turf);
   }
   :focus-visible {
-    outline: 2px solid var(--color-lime);
+    outline: 2px solid var(--color-four);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -97,13 +99,24 @@
 }
 
 @layer components {
-  /* Condensed scoreboard numerals */
+  /* The big score: newspaper serif, lining figures */
   .num-xl {
-    font-variation-settings: 'wdth' 62;
-    font-weight: 800;
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 600;
     font-feature-settings: 'tnum' 1, 'lnum' 1;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     line-height: 0.9;
+  }
+  /* Section headings */
+  .title {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.2;
+    color: var(--color-chalk);
   }
   .num {
     font-variation-settings: 'wdth' 75;
@@ -112,10 +125,10 @@
   }
   /* Broadcast-style expanded label */
   .label {
-    font-variation-settings: 'wdth' 125;
-    font-size: 10.5px;
+    font-variation-settings: 'wdth' 100;
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--color-dim);
   }
@@ -130,7 +143,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 10px;
+    border-radius: 4px;
     font-weight: 600;
     font-size: 14px;
     padding: 0.6rem 1rem;
@@ -140,11 +153,11 @@
     transform: translateY(1px);
   }
   .btn-primary {
-    background: var(--color-lime);
-    color: var(--color-pitch);
+    background: var(--color-chalk);
+    color: var(--color-turf);
   }
   .btn-primary:hover:not(:disabled) {
-    background: #d6ff57;
+    background: #34312a;
   }
   .btn-primary:disabled {
     background: var(--color-turf-3);
@@ -157,12 +170,13 @@
   }
   .btn-ghost:hover:not(:disabled) {
     background: var(--color-turf-2);
+    border-color: var(--color-chalk);
   }
   .input {
     width: 100%;
-    background: var(--color-pitch);
+    background: var(--color-turf);
     border: 1px solid var(--color-line-strong);
-    border-radius: 10px;
+    border-radius: 4px;
     padding: 0.65rem 0.85rem;
     font-size: 15px;
     color: var(--color-chalk);
@@ -173,13 +187,14 @@
   }
   .input:focus {
     outline: none;
-    border-color: var(--color-lime);
+    border-color: var(--color-chalk);
+    box-shadow: 0 0 0 1px var(--color-chalk);
   }
   .skeleton {
     /* Opacity runs on the compositor; an animated background-position repaints every frame. */
     background: var(--color-turf-3);
     animation: shimmer 1.4s ease-in-out infinite;
-    border-radius: 8px;
+    border-radius: 3px;
   }
   .scroll-thin {
     scrollbar-width: thin;

@@ -52,7 +52,7 @@ export function ListenButton({ balls, score }: { balls: Ball[]; score: MatchScor
       }}
       aria-pressed={on}
       title="Read the commentary aloud, like radio"
-      className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${
+      className={`flex shrink-0 items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-semibold transition-colors ${
         on ? 'border-lime/50 bg-lime/10 text-lime' : 'border-line text-dim hover:text-chalk'
       }`}
     >

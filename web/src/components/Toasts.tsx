@@ -23,8 +23,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto max-w-sm animate-rise rounded-xl border px-4 py-2.5 text-sm font-medium shadow-lg ${
-              t.tone === 'good' ? 'border-lime/40 bg-[#1a2410] text-lime' : t.tone === 'bad' ? 'border-out/40 bg-[#2a1212] text-[#ffb4b4]' : 'border-line-strong bg-turf-2 text-chalk'
+            className={`pointer-events-auto max-w-sm animate-rise rounded-md border px-4 py-2.5 text-sm font-medium shadow-lg ${
+              t.tone === 'good' ? 'border-lime/40 bg-turf text-lime' : t.tone === 'bad' ? 'border-out/40 bg-turf text-out' : 'border-line-strong bg-turf-2 text-chalk'
             }`}
           >
             {t.text}

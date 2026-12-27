@@ -45,7 +45,7 @@ export function AlertsButton({ matchId }: { matchId: string }) {
       disabled={busy}
       aria-pressed={on}
       title={on ? 'Wicket alerts on' : 'Get a notification for every wicket'}
-      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${on ? 'border-lime/50 text-lime' : 'border-line text-dim hover:text-chalk'}`}
+      className={`flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs ${on ? 'border-lime/50 text-lime' : 'border-line text-dim hover:text-chalk'}`}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
       <span className="hidden sm:inline">Wicket alerts</span>

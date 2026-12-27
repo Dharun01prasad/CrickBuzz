@@ -9,7 +9,7 @@ export function InstallButton() {
   return (
     <button
       type="button"
-      className="flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs text-dim hover:border-line-strong hover:text-chalk"
+      className="flex items-center gap-1.5 rounded border border-line px-2.5 py-1 text-xs text-dim hover:border-line-strong hover:text-chalk"
       onClick={() => void installState.install()}
       title="Install Krikbuzz Live: home-screen icon and offline scorecard"
     >

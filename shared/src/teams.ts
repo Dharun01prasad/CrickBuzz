@@ -31,7 +31,7 @@ export const TEAM_POOL: TeamInfo[] = [
     id: 'che',
     name: 'Chennai Cyclones',
     short: 'CHE',
-    color: '#F2B705',
+    color: '#D29A00',
     players: squad([
       ['Vikram Raghavan', 'bat'],
       ['Arjun Subramani', 'bat'],

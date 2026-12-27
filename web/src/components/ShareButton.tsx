@@ -13,7 +13,7 @@ export function ShareButton({ score }: { score: MatchScore }) {
     const url = location.origin + '/';
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'krikbuzz.live', text, url });
+        await navigator.share({ title: 'Krikbuzz Live', text, url });
         return;
       }
       await navigator.clipboard.writeText(`${text} ${url}`);

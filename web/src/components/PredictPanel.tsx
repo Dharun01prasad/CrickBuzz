@@ -103,7 +103,7 @@ export function PredictPanel({
       <div className="card p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="predict-heading" className="label !text-chalk">
+            <h2 id="predict-heading" className="title">
               Predict the next over
             </h2>
             {open ? (
@@ -141,7 +141,7 @@ export function PredictPanel({
                   onClick={() => pick(b)}
                   disabled={!!already || busy !== null}
                   aria-pressed={chosen}
-                  className={`group relative flex flex-col items-start rounded-xl border px-3 py-3 text-left transition-colors ${
+                  className={`group relative flex flex-col items-start rounded-md border px-3 py-3 text-left transition-colors ${
                     chosen
                       ? 'border-lime bg-lime/10'
                       : already
@@ -171,7 +171,7 @@ export function PredictPanel({
       {user && history.length > 0 && (
         <div className="card p-4">
           <div className="flex items-center justify-between">
-            <h3 className="label !text-chalk">Your calls this match</h3>
+            <h3 className="title">Your calls this match</h3>
             <span className="num text-sm text-lime">{earned} pts total</span>
           </div>
           <ul className="mt-3 space-y-1.5">
@@ -197,7 +197,7 @@ export function PredictPanel({
 
       {results.length > 0 && (
         <div className="card p-4">
-          <h3 className="label !text-chalk">Recent overs</h3>
+          <h3 className="title">Recent overs</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {results.slice(0, 8).map((r) => (
               <li key={`${r.cycle}-${r.innings}-${r.over}`} className="rounded-lg border border-line bg-turf-2 px-2.5 py-1.5 text-xs">
@@ -239,10 +239,10 @@ export function Leaderboard({ entries, meId, matchId, cycle }: { entries: Leader
   return (
     <section aria-labelledby="lb-heading" className="card p-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="lb-heading" className="label flex items-center gap-2 !text-chalk">
+        <h2 id="lb-heading" className="title flex items-center gap-2">
           <Trophy className="h-3.5 w-3.5 text-lime" aria-hidden="true" /> Leaderboard
         </h2>
-        <div className="flex rounded-full border border-line p-0.5" role="group" aria-label="Leaderboard scope">
+        <div className="flex rounded border border-line p-0.5" role="group" aria-label="Leaderboard scope">
           {(
             [
               ['cycle', 'This match'],
@@ -254,7 +254,7 @@ export function Leaderboard({ entries, meId, matchId, cycle }: { entries: Leader
               type="button"
               aria-pressed={scope === id}
               onClick={() => setScope(id)}
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${scope === id ? 'bg-turf-3 text-chalk' : 'text-dim hover:text-chalk'}`}
+              className={`rounded-sm px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${scope === id ? 'bg-turf-3 text-chalk' : 'text-dim hover:text-chalk'}`}
             >
               {label}
             </button>
