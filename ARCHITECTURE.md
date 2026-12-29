@@ -101,7 +101,7 @@ Fan-out is cheap: each message is `JSON.stringify`'d once and the same string is
 
 `POST /chat` goes through rate limit → moderation → store → broadcast.
 
-- **Rate limit:** a sliding window of 5 per 10 s per user. In production it is a Lua script on a Redis sorted set, so the limit holds across both instances. Blocked attempts count too, so a spammer can't probe. It returns 429 with `Retry-After`.
+- **Rate limit:** a sliding window of 5 per 10 s per user. In production it is a Lua script on a Redis sorted set, so the limit holds across both instances. Only allowed messages are recorded, so a fan who hits the limit can post again as soon as the oldest message leaves the window. It returns 429 with `Retry-After`.
 - **Moderation**, two layers:
   1. An instant local blocklist covering English and Hinglish abuse, leetspeak (`sh1t`), spaced-out letters (`f u c k`), threats and links. It is tuned against false positives such as "Scunthorpe", "grand finish" and "fall under", which are tested.
   2. An LLM classifier with a 2 s timeout for anything subtler. Verdicts are cached, so a repeated message is judged once.
